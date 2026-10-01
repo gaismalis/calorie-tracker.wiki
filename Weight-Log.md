@@ -16,7 +16,7 @@ Page: **Weight** in the top menu (`/weight`).
 
 - Range: **30 days**, **90 days** (default) or **1 year** (`/weight?range=30|90|365`).
 - **Hover** (or focus the chart and use **← →**): a crosshair snaps to the nearest day and a tooltip shows the date, that day's weigh-in and trend.
-- Needs at least **two weigh-ins** in the range; otherwise *"Log your weight on at least two days in this period to see a chart."*
+- **Always shown.** With no weigh-ins in the range, the axes stay (centred on your last known weight, or 75 kg if you've never logged one) with *"No weigh-ins in this period yet. Log your weight above."* A single weigh-in shows as one point with its label.
 - The History table below shows the same data without hovering.
 
 How it's built:
