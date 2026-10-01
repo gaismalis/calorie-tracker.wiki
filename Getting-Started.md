@@ -66,7 +66,7 @@ Defaults live in `.env` (committed). Put **secrets and personal overrides in `.e
 | `DATABASE_URL` | `postgresql://app:!ChangeMe!@127.0.0.1:5433/app` | Postgres connection |
 | `NUTRITION_PROVIDER` | `random` | `random` (fake) or `gemini` |
 | `GEMINI_API_KEY` | *(empty)* | Needed only when `NUTRITION_PROVIDER=gemini` |
-| `GEMINI_MODEL` | `gemini-flash-latest` | Gemini model ID |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite,gemini-3.5-flash` | Gemini models to try, in order (see [[Nutrition Providers]]) |
 | `MAILER_DSN` | `null://null` | Email is not used yet |
 
 ## Known limitations

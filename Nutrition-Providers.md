@@ -36,29 +36,61 @@ Use it to click through the app without spending tokens.
 
 ## `gemini`: Google Gemini
 
-1. Create an API key at https://aistudio.google.com/apikey.
+1. Create an API key at https://aistudio.google.com/apikey, in the **Google Cloud project that has billing / prepaid credit**.
 2. In `.env.local`:
    ```
    NUTRITION_PROVIDER=gemini
    GEMINI_API_KEY=your-key
-   # optional, default: gemini-flash-latest
-   GEMINI_MODEL=gemini-flash-latest
+   # optional, default: gemini-3.5-flash-lite,gemini-3.5-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite,gemini-3.5-flash
    ```
 3. List the models your key can use:
    ```bash
    php bin/console app:gemini:models
    ```
 
-**How it works:** one `POST …/v1beta/models/{model}:generateContent` call using Symfony HttpClient. The key goes in the `x-goog-api-key` header. The request contains:
+### Model fallback and retries
+
+`GEMINI_MODEL` is a **comma-separated list tried in order**. Gemini models are often overloaded (HTTP 503), so a single model makes meal logging fail regularly.
+
+| What happens | Behaviour |
+|---|---|
+| 503, 429, 500, 504 (overload / rate limit) | Retry the **same model once** after 1 s, then move to the next model |
+| 404 (model retired), timeout, network error | Move to the next model immediately |
+| No candidate (e.g. blocked), invalid JSON, missing `items` | Move to the next model immediately |
+| 400, 401, 403 (bad key or request) | **Fail immediately.** Another model won't help |
+| Every model failed | `NutritionEstimationException` listing every attempt, e.g. `All Gemini models failed. model-a: Gemini returned HTTP 503: … \| model-b: …` |
+
+Each attempt has a 20 s idle timeout and a 25 s maximum. The model that actually answered is stored in `estimatedBy` (`gemini:<modelVersion>`).
+
+**Why `gemini-3.5-flash-lite` first?** Measured on 2026-10-01:
+
+| Model | Result |
+|---|---|
+| `gemini-3.8-flash` (`gemini-flash-latest`) | Mostly 503, overloaded |
+| `gemini-3.7-flash` | 503 / timeouts |
+| `gemini-3.5-flash` | Works, 3–22 s (it "thinks" before answering) |
+| `gemini-3.5-flash-lite` | Works, ~1–2 s, comparable estimates |
+| `gemini-2.5-flash` | 404, retired for new users |
+
+Approximate numbers are the goal, so the fast model wins. Put a stronger model first in `.env.local` if you prefer quality over speed.
+
+### Request
+
+One `POST …/v1beta/models/{model}:generateContent` per attempt, using Symfony HttpClient. The key goes in the `x-goog-api-key` header. The request contains:
 - system instructions: estimate realistic typical values, use the user's quantities, state guessed portions in `assumption`, answer in the user's language, return no items if there's no food;
 - `responseMimeType: application/json` + a `responseSchema`, so Gemini must return `{ "items": [ … ] }`;
-- `temperature: 0.2` and a 30 s timeout.
+- `temperature: 0.2`.
 
-**Response handling:**
+### Response handling
+
 - Values are rounded to 1 decimal; negative or non-numeric values become 0.
 - Items without a name are skipped; an empty `assumption` becomes `null`.
-- `estimatedBy` = `gemini:<modelVersion>` as reported by the API.
-- These all throw `NutritionEstimationException`, which the user sees as a friendly error: missing key, network error, non-200 status (e.g. `HTTP 429: Quota exceeded`), no candidate (e.g. blocked for safety), invalid JSON, missing `items`.
+- When the provider fails, the user sees *"Could not estimate that meal right now…"*, nothing is stored, and the full reason is logged (`var/log/dev.log`, message `Meal estimation failed`).
+
+### Cost
+
+About 200 input and 300 output tokens per meal (plus "thinking" tokens on non-lite models): a small fraction of a cent.
 
 ## Adding a provider
 
