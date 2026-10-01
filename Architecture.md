@@ -37,6 +37,7 @@ src/
 ├── Profile/                           Sex, ActivityLevel enums
 └── Repository/
 assets/controllers/meal_adjust_controller.js   live kcal/macro preview when changing grams
+assets/controllers/confirm_delete_controller.js two-click delete (✕ → red trash → delete)
 templates/
 ├── base.html.twig
 ├── meal/dashboard.html.twig

@@ -12,7 +12,7 @@ Page: **Weight** in the top menu (`/weight`).
 
 ## History
 
-Newest first, last 60 entries, with the change from the previous logged day (e.g. `-0.4`). **✕** deletes an entry after confirming.
+Newest first, last 60 entries, with the change from the previous logged day (e.g. `-0.4`). **✕** deletes an entry with two clicks: the first turns it into a red trash icon, the second (within 3 s) deletes. No popup.
 
 ## Rules
 
