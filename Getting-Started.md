@@ -69,6 +69,3 @@ Defaults live in `.env` (committed). Put **secrets and personal overrides in `.e
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite,gemini-3.5-flash` | Gemini models to try, in order (see [[Nutrition Providers]]) |
 | `MAILER_DSN` | `null://null` | Email is not used yet |
 
-## Known limitations
-
-- "Today" on the dashboard uses the **server timezone**. A per-user timezone will come with the profile feature.

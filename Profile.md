@@ -1,0 +1,22 @@
+# Profile
+
+Page: **Profile** in the top menu (`/profile`).
+
+| Field | Required | Validation | Used for |
+|---|---|---|---|
+| Sex | no | Male / Female | Calorie formula |
+| Birth date | no | at least 13 years old, under 120 | Age in the calorie formula |
+| Height (cm) | no | 100–250 | Calorie formula |
+| Activity level | no | 5 levels (see [[Daily Target]]) | Multiplier from BMR to daily burn |
+| Timezone | **yes** | valid timezone, default `Europe/Riga` | When your day starts and ends |
+
+All fields except timezone are optional. Until they're filled in, the dashboard says what's missing instead of showing a target.
+
+Invalid input returns the form with errors (HTTP 422) and **nothing is saved**.
+
+## Timezone
+
+- The app runs in **UTC** (`Kernel::boot()`), and every timestamp is stored in UTC.
+- **"Today"** on the dashboard is midnight to midnight **in your timezone** (`User::today()`). Days with a daylight-saving change are 23 or 25 hours long.
+- Meal times are **displayed** in your timezone.
+- `MealEntry` converts `eatenAt` to UTC itself, because Doctrine saves a date's clock time without its timezone, which would silently shift times.

@@ -32,7 +32,7 @@ The core loop of the app.
 
 ## Dashboard (`GET /`)
 
-Shows only the **current user's** meals whose `eaten_at` falls on **today** (server timezone), oldest first, plus summed totals. `MealEntryRepository::findForDay()` loads entries and items in one query.
+Shows only the **current user's** meals whose `eaten_at` falls on **today in the user's timezone** (see [[Profile]]), oldest first, with times shown in that timezone, plus summed totals and the [[Daily Target]]. `MealEntryRepository::findForDay()` loads entries and items in one query.
 
 ## Deleting (`POST /meals/{id}/delete`)
 
