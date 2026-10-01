@@ -19,6 +19,7 @@
 | Path | Access |
 |---|---|
 | `/login`, `/register` | Public |
+| `/admin/**` | Admins only (`ROLE_ADMIN`), see [[Admin]] |
 | everything else | Logged-in users (`ROLE_USER`) |
 
 Anonymous users are redirected to `/login`.

@@ -8,5 +8,6 @@
 - [[Weight Log]]
 - [[Daily Target]]
 - [[Accounts and Security]]
+- [[Admin]]
 - [[Testing]]
 - [[TODO]]

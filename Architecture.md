@@ -9,6 +9,7 @@ src/
 ├── Command/
 │   └── GeminiModelsCommand.php        app:gemini:models
 ├── Controller/
+│   ├── Admin/                         EasyAdmin back office (see Admin page)
 │   ├── MealController.php             dashboard, log meal, delete meal
 │   ├── ProfileController.php          /profile
 │   ├── WeightController.php           /weight, delete weight

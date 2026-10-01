@@ -18,6 +18,7 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 - [[Weight Log]]: daily weight
 - [[Daily Target]]: how the daily calorie estimate works
 - [[Accounts and Security]]: registration, login, access rules
+- [[Admin]]: back office for users, meals and weights
 - [[Testing]]: how to run and write tests
 - [[TODO]]: planned work and ideas
 
@@ -37,7 +38,7 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 | Weekly goal (lose / gain) and daily target | ✅ done |
 | Browse previous days, log meals for an earlier time | ✅ done |
 | Exercise logging | ⏳ planned |
-| Admin back office (EasyAdmin) | ⏳ planned |
+| Admin back office (EasyAdmin) | ✅ done |
 | Weight chart (weigh-ins + trend, hover) | ✅ done |
 | Change a meal's date/time | ✅ done |
 | Reports | ⏳ planned |
