@@ -31,7 +31,7 @@ A collapsible section, **closed by default**, titled e.g. *"Today's log · 2 mea
 - **Food**: every meal with time, what you typed, kcal, items (g, kcal, P/C/F, assumptions), **Adjust**, ✕ delete.
 - **Exercise**: every activity with time, what you typed, kcal burned, items (minutes, kcal, assumptions), **Adjust**, ✕ delete.
 
-It **opens by itself** when something needs attention (⏳ estimating, or *Couldn't estimate* with **Retry**), on the tab where that is. While something is estimating, the page refreshes every 10 s.
+It **stays open on the same tab** after you delete, retry or adjust something from it (those actions come back with `?log=food` / `?log=exercise`, which opens the log on that tab and scrolls it into view). It also **opens by itself** when something needs attention (⏳ estimating, or *Couldn't estimate* with **Retry**), on the tab where that is. While something is estimating, the page refreshes every 10 s.
 
 ## 5. The + button
 
