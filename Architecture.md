@@ -4,13 +4,18 @@ Classic server-rendered Symfony app: controllers + Twig templates, Doctrine ORM 
 
 ```
 src/
+├── Ai/                                GeminiClient (shared AI calls), AiEstimationException
 ├── Chart/
+│   ├── EnergyChart.php                SVG geometry for the 14-day eaten/burned chart
 │   └── WeightChart.php                SVG geometry for the weight chart
 ├── Command/
 │   └── GeminiModelsCommand.php        app:gemini:models
 ├── Controller/
 │   ├── Admin/                         EasyAdmin back office (see Admin page)
-│   ├── MealController.php             dashboard, log meal, delete meal
+│   ├── DashboardController.php        main page (/, /day/…)
+│   ├── DayAwareController.php         trait: local date/time parsing, back-to-day redirects
+│   ├── ExerciseController.php         log / adjust / retry / delete exercise
+│   ├── MealController.php             log / adjust / retry / delete meal
 │   ├── ProfileController.php          /profile
 │   ├── WeightController.php           /weight, delete weight
 │   ├── RegistrationController.php     /register
@@ -21,18 +26,19 @@ src/
 │   ├── AdaptiveTdeeCalculator.php     daily burn from own intake + weight trend
 │   ├── AdaptiveTdee.php
 │   └── WeightTrend.php                smoothed weight (10 %/day moving average)
+├── Estimation/                        shared by meals and exercise: EstimationWorkflow (save → 5 s → retries),
+│                                      EstimationState trait, Estimable, EstimationStatus, EstimationOutcome
+├── Exercise/                          exercise estimators (Gemini/random), ExplicitCalories, ExerciseEstimation
 ├── Entity/
+│   ├── ExerciseEntry.php / ExerciseItem.php
 │   ├── User.php                       account + profile (sex, birth date, height, activity, timezone)
 │   ├── WeightEntry.php                one weight per user per day
 │   ├── MealEntry.php                  one logged meal (raw text + totals)
 │   └── MealItem.php                   one food item within a meal
 ├── Form/                              Registration, Profile, WeightEntry form types
-├── Meal/
-│   ├── MealEstimation.php             save → 5 s estimate → background retries → failed / manual retry
-│   ├── MealStatus.php                 pending | estimated | failed
-│   └── EstimationOutcome.php
-├── Message/EstimateMeal.php           queued background estimate
-├── MessageHandler/EstimateMealHandler.php
+├── Meal/MealEstimation.php             meal estimation (extends EstimationWorkflow)
+├── Message/                           EstimateMeal, EstimateExercise (queued background estimates)
+├── MessageHandler/
 ├── Nutrition/                         AI layer (see Nutrition Providers page)
 │   ├── NutritionEstimator.php         interface
 │   ├── NutritionEstimatorFactory.php  picks implementation from NUTRITION_PROVIDER
@@ -57,6 +63,7 @@ templates/
 
 ```
 user 1 ──── * meal_entry 1 ──── * meal_item
+     1 ──── * exercise_entry 1 ──── * exercise_item
      1 ──── * weight_entry
 ```
 

@@ -4,15 +4,15 @@ The core loop of the app: type what you ate → get an estimate → adjust if ne
 
 ## User flow
 
-1. On the dashboard (`/`), type what you ate, e.g. *"2 eggs, toast with butter and a coffee with milk"*, optionally a **time** (empty = now), and press **Log meal**.
+1. On the [[Main Page]], tap **+ → 🍽 Meal**, type what you ate, e.g. *"2 eggs, toast with butter and a coffee with milk"*, optionally a **time** (empty = now), and press **Log meal**.
 2. The meal is **saved immediately**, then the AI is asked for an estimate. You wait **at most 5 seconds**.
 3. **If the AI answers within 5 s**, you see the **"Does this look right?"** page:
    - every item with its **grams** in an input, plus kcal, protein (P), carbs (C), fat (F) and the AI's assumptions (e.g. *"big tablespoon ≈ 30 g"*);
    - changing the grams **recalculates kcal and macros instantly** (proportionally: half the grams, half the calories);
    - setting an item to **0** removes it; setting all items to 0 removes the meal;
    - **Save** stores the amounts and returns to the dashboard (*"Logged ~N kcal."*).
-4. **If the AI is slower than 5 s or fails**, you're returned to the dashboard right away with *"Saved. The AI is slow right now, so we'll estimate it in the background…"*. The meal shows **⏳ Estimating…** and the page **refreshes itself every 10 s** until no meal is pending.
-5. Estimated meals can be changed later with **Adjust** on the dashboard.
+4. **If the AI is slower than 5 s or fails**, you're returned to the main page right away with *"Saved. The AI is slow right now, so we'll estimate it in the background…"*. The meal shows **⏳ Estimating…** and the page **refreshes itself every 10 s** until no meal is pending.
+5. Estimated meals can be changed later with **Adjust** in the day's log (Food tab).
 6. **✕** deletes a meal with two clicks: the first turns it into a red trash icon, the second (within 3 s) deletes. No popup. If you don't click again, it resets after 3 s.
 
 ## Meal states
@@ -27,7 +27,7 @@ Only estimated meals add to the day's totals.
 
 ## Retries
 
-`App\Meal\MealEstimation`:
+`App\Meal\MealEstimation` (lifecycle shared with [[Exercise]] in `App\Estimation\EstimationWorkflow`):
 
 | Attempt | When | Time limit |
 |---|---|---|
@@ -39,9 +39,9 @@ Only estimated meals add to the day's totals.
 
 **Manual retry:** a failed meal has a **Retry** button, allowed **once per hour** (counted from the last attempt). Before that, the button is disabled with *"You can retry at HH:MM"*. A manual retry waits up to 5 s. If it fails, the meal stays failed and the hour starts again. No automatic retries follow a manual one.
 
-Background attempts run in the **Messenger worker** (`App\Message\EstimateMeal` → `EstimateMealHandler`), using the Doctrine transport (`messenger_messages` table) with a `DelayStamp`. The worker runs with `make start` or `make worker` (see [[Getting Started]]). **Without a running worker, pending meals stay pending.**
+Background attempts run in the **Messenger worker** (`App\Message\EstimateMeal` → `EstimateMealHandler`; exercise: `EstimateExercise`), using the Doctrine transport (`messenger_messages` table) with a `DelayStamp`. The worker runs with `make start` or `make worker` (see [[Getting Started]]). **Without a running worker, pending meals stay pending.**
 
-Every attempt is counted on the meal (`estimation_attempts`, `last_estimation_attempt_at`). The technical reason of the last failure is stored in `last_estimation_error` and logged (`Meal estimation failed`), but isn't shown to the user.
+Every attempt is counted on the meal (`estimation_attempts`, `last_estimation_attempt_at`). The technical reason of the last failure is stored in `last_estimation_error` and logged (`Estimation failed`), but isn't shown to the user.
 
 ## What happens on submit (`POST /meals`)
 
@@ -65,9 +65,9 @@ In the background, "no food found" marks the meal **failed**: the user typed it 
 - **Proportional scaling** (`MealItem::changeGrams()`): kcal and macros are multiplied by `new grams / current grams`. The AI is **not** asked again: it's instant, free, and as accurate as the original estimate. Items estimated at 0 g keep their values.
 - The browser preview (Stimulus controller `meal-adjust`) and the server use the same calculation. The server's result is what's saved.
 
-## Dashboard (`GET /`) and previous days (`GET /day/YYYY-MM-DD`)
+## The day (`GET /`) and previous days (`GET /day/YYYY-MM-DD`)
 
-Shows only the **current user's** meals whose `eaten_at` falls on the day **in the user's timezone** (see [[Profile]]), oldest first, with times in that timezone, plus the totals of estimated meals and the [[Daily Target]].
+The [[Main Page]] shows only the **current user's** meals whose `eaten_at` falls on the day **in the user's timezone** (see [[Profile]]), in the Food tab of the day's log, with times in that timezone. Totals and target are in the overview.
 
 - **← / →** move one day back or forward; **Today** jumps back. There's no "→" on today.
 - `/` is always today. `/day/<today>` and future dates redirect to `/`. A non-existent date (e.g. `2026-02-30`) → 404.

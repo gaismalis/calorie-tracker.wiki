@@ -1,5 +1,7 @@
 # Nutrition Providers
 
+The same provider setting (`NUTRITION_PROVIDER`) is used for meals and for [[Exercise]]. All Gemini calls go through `App\Ai\GeminiClient` (model list, retries, time limit); `GeminiNutritionEstimator` and `GeminiExerciseEstimator` only add their instructions and response format.
+
 A *nutrition provider* turns free text into an approximate per-item breakdown. All providers implement:
 
 ```php

@@ -12,7 +12,9 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 
 - [[Getting Started]]: run the app locally
 - [[Architecture]]: how the code is organised
+- [[Main Page]]: overview, 14-day chart, + button, the day's log
 - [[Meal Logging]]: the core loop, from text to stored entry
+- [[Exercise]]: logging workouts, AI estimate or your own number
 - [[Nutrition Providers]]: AI providers (`random` fake, `gemini`) and how to switch
 - [[Profile]]: personal data and timezone
 - [[Weight Log]]: daily weight
@@ -37,7 +39,8 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 | Weight trend + adaptive daily expenditure from own data | ✅ done |
 | Weekly goal (lose / gain) and daily target | ✅ done |
 | Browse previous days, log meals for an earlier time | ✅ done |
-| Exercise logging | ⏳ planned |
+| Exercise logging (AI estimate or your own number) | ✅ done |
+| Main page: overview, 14-day chart, + button, collapsible log | ✅ done |
 | Admin back office (EasyAdmin) | ✅ done |
 | Weight chart (weigh-ins + trend, hover) | ✅ done |
 | Change a meal's date/time | ✅ done |

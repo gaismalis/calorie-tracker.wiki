@@ -33,6 +33,9 @@ Postgres must be running (`docker compose up -d`).
 
 ## Controlling the AI in tests
 
+Exercise has its own fake: `App\Tests\Support\FakeExerciseEstimator` (`willReturn()`, `willFail()`, `$calls` with description, weight and time limit).
+
+
 In the `test` environment, `NutritionEstimator` is replaced by `App\Tests\Support\FakeNutritionEstimator` (`config/services.yaml`, `when@test`). This is separate from the `random` dev provider so tests can control exact results:
 
 ```php

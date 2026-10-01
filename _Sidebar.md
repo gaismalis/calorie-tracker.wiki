@@ -2,7 +2,9 @@
 
 - [[Getting Started]]
 - [[Architecture]]
+- [[Main Page]]
 - [[Meal Logging]]
+- [[Exercise]]
 - [[Nutrition Providers]]
 - [[Profile]]
 - [[Weight Log]]
