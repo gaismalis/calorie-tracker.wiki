@@ -18,7 +18,7 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 - [[Weight Log]]: daily weight
 - [[Daily Target]]: how the daily calorie estimate works
 - [[Accounts and Security]]: registration, login, access rules
-- [[Admin]]: back office for users, meals and weights
+- [[Admin]]: back office for managing users
 - [[Testing]]: how to run and write tests
 - [[TODO]]: planned work and ideas
 
