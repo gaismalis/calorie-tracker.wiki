@@ -41,4 +41,3 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 | Admin back office (EasyAdmin) | ✅ done |
 | Weight chart (weigh-ins + trend, hover) | ✅ done |
 | Change a meal's date/time | ✅ done |
-| Reports | ⏳ planned |
