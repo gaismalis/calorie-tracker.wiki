@@ -11,20 +11,39 @@
 ```bash
 git clone git@github.com:gaismalis/calorie-tracker.git
 cd calorie-tracker
-composer install
-
-# PostgreSQL 16 in Docker, reachable only from your machine at 127.0.0.1:5433
-docker compose up -d --wait
-
-php bin/console doctrine:migrations:migrate -n
-
-# Dev web server
-php -S 127.0.0.1:8000 -t public
+make setup     # composer install, start Postgres, run migrations, create test DB, create .env.local
+make start     # start Postgres + migrations + dev server on http://127.0.0.1:8000
 ```
 
-Open http://127.0.0.1:8000, register an account and log a meal.
+Open http://127.0.0.1:8000, register an account and log a meal. Stop the server with **Ctrl+C**.
 
 Out of the box the app uses the **`random` fake provider**, so logging meals costs nothing and needs no API key. Entries it creates are marked **FAKE**. See [[Nutrition Providers]] for switching to a real AI.
+
+## Make commands
+
+| Command | What it does |
+|---|---|
+| `make setup` | First-time setup. Safe to re-run. Creates `.env.local` with `NUTRITION_PROVIDER=random` only if the file doesn't exist |
+| `make start` | Starts Postgres, applies migrations, prints the active nutrition provider, runs the app |
+| `make server` | Only the PHP dev server (Postgres must already be running) |
+| `make db` / `make stop` | Start / stop the Postgres container. `stop` keeps the data |
+| `make migrate` | Apply pending migrations |
+| `make test-db` | Create and migrate the test database |
+| `make test` | Run the test suite |
+| `make provider` | Show which nutrition provider is active (`random` or `gemini`) |
+| `make help` | List commands |
+
+Use another port with `make start PORT=8080`.
+
+<details><summary>Without make</summary>
+
+```bash
+composer install
+docker compose up -d --wait
+php bin/console doctrine:migrations:migrate -n
+php -S 127.0.0.1:8000 -t public
+```
+</details>
 
 ## Docker isolation
 
