@@ -33,13 +33,32 @@ A collapsible section, **closed by default**, titled e.g. *"Today's log · 2 mea
 
 It **stays open on the same tab** after you delete, retry or adjust something from it (those actions come back with `?log=food` / `?log=exercise`, which opens the log on that tab and scrolls it into view). It also **opens by itself** when something needs attention (⏳ estimating, or *Couldn't estimate* with **Retry**), on the tab where that is. While something is estimating, the page refreshes every 10 s.
 
-## 5. The + button
+## 5. The + button and the dialog
 
-Floating **+** at the bottom right → **🍽 Meal** or **🏃 Exercise** → a dialog with a text box and an optional time (empty = now; on a past day empty = 12:00). Escape, **Cancel** or a click outside closes it.
+Floating **+** at the bottom right → **🍽 Meal** or **🏃 Exercise**. Everything happens in **one dialog**, without leaving the page:
 
-- Meal: see [[Meal Logging]].
-- Exercise: see [[Exercise]].
+1. **Describe it**: text box and optional time (empty = now; on a past day, empty = 12:00). The button shows *Estimating…* while the AI works.
+2. **"We think it's about 762 kcal"** (exercise: *"We think you burned about 360 kcal"*), with protein/carbs/fat for meals and a **slider**:
+   - *"Was it less or more? Slide to adjust."* Left = less, right = more, **100 % in the middle**.
+   - Range **40 %–250 %**, logarithmic: half and double are equally far from the centre (`factor = 2.5 ^ (position / 100)`).
+   - The slider scales **every item together** (grams for meals, kcal for exercise); the headline and macros update live.
+   - **Details** (collapsed): date and time, plus exact grams (meals) or kcal per activity (exercise). Editing a number there moves the slider to match. 0 removes an item.
+3. **Save** saves and returns to the page (log open). **Keep estimate**, Escape or a click outside keeps the AI's numbers; the page refreshes so the new entry shows.
+
+Exceptions:
+- A calorie number **you** typed (*"gym, watch says 410 kcal"*) needs no review: saved straight away, *"Logged 410 kcal burned, as you entered."*
+- AI too slow, no food/activity found, or input errors: the dialog closes and the page shows the message, as before.
+
+**Adjust** in the log opens the same dialog on an existing entry (*"About 762 kcal"*, slider relative to what you logged).
+
+### How it works
+
+- The dialog holds a Turbo frame `entry-panel`. The + menu and Adjust links load `/meals/new`, `/exercises/new` or `/…/{id}/edit` into it; forms submit inside it.
+- After an AI estimate the server redirects to the edit page with `?new=1`. It shows "We think…" and marks the form `data-reload-on-close`, so closing the dialog refreshes the page.
+- Results that are a **whole page** (main page after Save, flash messages) can't simply redirect: the main page also contains the empty `entry-panel` frame, so Turbo would put that into the dialog. Instead, requests from the frame (`Turbo-Frame: entry-panel` header) are redirected to `/frame-exit?to=…`. That renders a frame whose `frame-exit` controller closes the dialog and visits the page. `to` must be a path on this site (`/…`, not `//…`).
+- Without JavaScript the same URLs work as normal pages.
+- Stimulus: `entry_dialog` (menu, dialog, frame), `portion_slider` (slider and live totals), `frame_exit`.
 
 ## Code
 
-`App\Controller\DashboardController` (routes `app_dashboard`, `app_day`), templates in `templates/dashboard/` (`_overview`, `_chart`, `_log`, `_add`, `_retry`, `_macros`), Stimulus controllers `add_entry`, `tabs`, `chart_hover`, `confirm_delete`.
+`App\Controller\DashboardController` (routes `app_dashboard`, `app_day`), templates in `templates/dashboard/` (`_overview`, `_chart`, `_log`, `_add`, `_retry`, `_macros`), Stimulus controllers `entry_dialog`, `portion_slider`, `frame_exit`, `tabs`, `scroll_into_view`, `chart_hover`, `confirm_delete`. Entry forms: `templates/meal/{new,edit}.html.twig`, `templates/exercise/{new,edit}.html.twig`.

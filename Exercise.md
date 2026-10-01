@@ -26,11 +26,11 @@ Same lifecycle as meals (`App\Estimation\EstimationWorkflow`):
 3. Still failing → *Couldn't estimate* with **Retry** (once per hour).
 4. No activity found (*"watched a movie"*) → not saved: *"I couldn't find any activity in that…"*.
 
-After logging you stay on the day, with e.g. *"Logged ~950 kcal burned."*
+After an **AI estimate** the dialog shows **"We think you burned about 950 kcal"** with the slider (see [[Main Page]]). **Your own number** is saved straight away: *"Logged 410 kcal burned, as you entered."*
 
 ## Adjusting (`/exercises/{id}/edit`)
 
-**Adjust** in the log: change **kcal per activity** and **when** (date + time). Setting an activity to 0 removes it; all 0 removes the entry. 0–10 000 kcal; future times are rejected.
+**Adjust** in the log opens the dialog: the slider scales all activities, and **Details** has kcal per activity and **when** (date + time). Setting an activity to 0 removes it; all 0 removes the entry. 0–10 000 kcal; future times are rejected.
 
 ## Providers
 

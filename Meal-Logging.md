@@ -6,11 +6,10 @@ The core loop of the app: type what you ate → get an estimate → adjust if ne
 
 1. On the [[Main Page]], tap **+ → 🍽 Meal**, type what you ate, e.g. *"2 eggs, toast with butter and a coffee with milk"*, optionally a **time** (empty = now), and press **Log meal**.
 2. The meal is **saved immediately**, then the AI is asked for an estimate. You wait **at most 5 seconds**.
-3. **If the AI answers within 5 s**, you see the **"Does this look right?"** page:
-   - every item with its **grams** in an input, plus kcal, protein (P), carbs (C), fat (F) and the AI's assumptions (e.g. *"big tablespoon ≈ 30 g"*);
-   - changing the grams **recalculates kcal and macros instantly** (proportionally: half the grams, half the calories);
-   - setting an item to **0** removes it; setting all items to 0 removes the meal;
-   - **Save** stores the amounts and returns to the dashboard (*"Logged ~N kcal."*).
+3. **If the AI answers within 5 s**, the dialog shows **"We think it's about N kcal"** with a slider to say it was less or more, and the exact grams per item under Details. See [[Main Page]] → the dialog.
+   - Changes are **proportional** (half the grams, half the calories and macros); the AI isn't asked again.
+   - Setting an item to **0** removes it; setting all items to 0 removes the meal.
+   - **Save** stores the amounts (*"Logged ~N kcal."*); closing keeps the estimate.
 4. **If the AI is slower than 5 s or fails**, you're returned to the main page right away with *"Saved. The AI is slow right now, so we'll estimate it in the background…"*. The meal shows **⏳ Estimating…** and the page **refreshes itself every 10 s** until no meal is pending.
 5. Estimated meals can be changed later with **Adjust** in the day's log (Food tab).
 6. **✕** deletes a meal with two clicks: the first turns it into a red trash icon, the second (within 3 s) deletes. No popup. If you don't click again, it resets after 3 s.
@@ -59,6 +58,9 @@ Every attempt is counted on the meal (`estimation_attempts`, `last_estimation_at
 In the background, "no food found" marks the meal **failed**: the user typed it a while ago and should see what happened.
 
 ## Adjusting (`GET|POST /meals/{id}/edit`)
+
+Opens in the dialog from **Adjust** in the log, or as a page without JavaScript. The slider and Details work as above.
+
 
 - Only for **estimated** meals. Pending or failed meals → back to the dashboard with *"This meal has no estimate yet."*
 - Grams must be **0–5000** (`,` or `.` as decimal separator). Invalid input → the page with errors (HTTP 422) and **nothing changes**.
