@@ -16,6 +16,7 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 - [[Nutrition Providers]]: AI providers (`random` fake, `gemini`) and how to switch
 - [[Accounts and Security]]: registration, login, access rules
 - [[Testing]]: how to run and write tests
+- [[TODO]]: planned work and ideas
 
 ## Status
 
