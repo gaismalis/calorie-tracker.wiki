@@ -1,46 +1,79 @@
 # Meal Logging
 
-The core loop of the app.
+The core loop of the app: type what you ate → get an estimate → adjust if needed.
 
 ## User flow
 
-1. On the dashboard (`/`), type what you ate in the text box, e.g. *"2 eggs, toast with butter and a coffee with milk"*.
-2. Press **Log meal**.
-3. The meal appears under **Today** with:
-   - the original text,
-   - one row per item: grams, kcal, protein (P), carbs (C), fat (F),
-   - the AI's assumptions under the item name (e.g. *"big tablespoon ≈ 20 g"*),
-   - a **FAKE** badge if the numbers came from the `random` provider.
-4. The **Today** totals (kcal, protein, carbs, fat) update.
-5. **✕** deletes a meal (after confirming).
+1. On the dashboard (`/`), type what you ate, e.g. *"2 eggs, toast with butter and a coffee with milk"*, and press **Log meal**.
+2. The meal is **saved immediately**, then the AI is asked for an estimate. You wait **at most 5 seconds**.
+3. **If the AI answers within 5 s**, you see the **"Does this look right?"** page:
+   - every item with its **grams** in an input, plus kcal, protein (P), carbs (C), fat (F) and the AI's assumptions (e.g. *"big tablespoon ≈ 30 g"*);
+   - changing the grams **recalculates kcal and macros instantly** (proportionally: half the grams, half the calories);
+   - setting an item to **0** removes it; setting all items to 0 removes the meal;
+   - **Save** stores the amounts and returns to the dashboard (*"Logged ~N kcal."*).
+4. **If the AI is slower than 5 s or fails**, you're returned to the dashboard right away with *"Saved. The AI is slow right now, so we'll estimate it in the background…"*. The meal shows **⏳ Estimating…** and the page **refreshes itself every 10 s** until no meal is pending.
+5. Estimated meals can be changed later with **Adjust** on the dashboard.
+6. **✕** deletes a meal (after confirming).
+
+## Meal states
+
+| Status | Meaning | Dashboard |
+|---|---|---|
+| `pending` | Saved, waiting for the AI (background retries scheduled) | ⏳ Estimating… |
+| `estimated` | Items and totals known | kcal, item table, **Adjust** |
+| `failed` | All automatic retries failed | *Couldn't estimate* + **Retry** |
+
+Only estimated meals add to the day's totals.
+
+## Retries
+
+`App\Meal\MealEstimation`:
+
+| Attempt | When | Time limit |
+|---|---|---|
+| 1 | immediately, while the user waits | 5 s |
+| 2 | 10 s later, in the background | provider default |
+| 3 | 1 min after attempt 2 | provider default |
+| 4 | 10 min after attempt 3 | provider default |
+| then | meal marked **failed** | |
+
+**Manual retry:** a failed meal has a **Retry** button, allowed **once per hour** (counted from the last attempt). Before that, the button is disabled with *"You can retry at HH:MM"*. A manual retry waits up to 5 s. If it fails, the meal stays failed and the hour starts again. No automatic retries follow a manual one.
+
+Background attempts run in the **Messenger worker** (`App\Message\EstimateMeal` → `EstimateMealHandler`), using the Doctrine transport (`messenger_messages` table) with a `DelayStamp`. The worker runs with `make start` or `make worker` (see [[Getting Started]]). **Without a running worker, pending meals stay pending.**
+
+Every attempt is counted on the meal (`estimation_attempts`, `last_estimation_attempt_at`). The technical reason of the last failure is stored in `last_estimation_error` and logged (`Meal estimation failed`), but isn't shown to the user.
 
 ## What happens on submit (`POST /meals`)
 
-`MealController::create()`:
+`MealController::create()` → `MealEstimation::logMeal()`:
 
-1. Checks the CSRF token (`meal_create`). Invalid → **403**.
-2. Trims the description and validates it:
-   - empty → flash *"Tell me what you ate first."*
-   - over **1000 characters** → flash *"Please keep it under 1000 characters."*
+1. CSRF check (`meal_create`). Invalid → **403**.
+2. Validation (the AI is **not** called):
+   - empty → *"Tell me what you ate first."*
+   - over **1000 characters** → *"Please keep it under 1000 characters."*
+3. Save the meal as `pending`, then estimate with a 5 s limit:
+   - **estimated** → redirect to `/meals/{id}/edit`
+   - **no food found** (e.g. "hello there") → the meal is **deleted**, *"I couldn't find any food in that…"*
+   - **failed / too slow** → stays `pending`, first background retry queued in 10 s
 
-   In both cases the AI is **not** called.
-3. Calls `NutritionEstimator::estimate($description)`.
-   - On `NutritionEstimationException` (provider down, quota exceeded, invalid response): the error is logged, the user sees *"Could not estimate that meal right now…"* and **nothing is stored**.
-4. If the provider found **no food** (e.g. "hello there"): flash *"I couldn't find any food in that…"* and nothing is stored.
-5. Otherwise it creates a `MealEntry` with one `MealItem` per estimated item, computes the totals and saves it. Flash: *"Logged ~N kcal."*
-6. Redirects back to the dashboard.
+In the background, "no food found" marks the meal **failed**: the user typed it a while ago and should see what happened.
+
+## Adjusting (`GET|POST /meals/{id}/edit`)
+
+- Only for **estimated** meals. Pending or failed meals → back to the dashboard with *"This meal has no estimate yet."*
+- Grams must be **0–5000** (`,` or `.` as decimal separator). Invalid input → the page with errors (HTTP 422) and **nothing changes**.
+- **Proportional scaling** (`MealItem::changeGrams()`): kcal and macros are multiplied by `new grams / current grams`. The AI is **not** asked again: it's instant, free, and as accurate as the original estimate. Items estimated at 0 g keep their values.
+- The browser preview (Stimulus controller `meal-adjust`) and the server use the same calculation. The server's result is what's saved.
 
 ## Dashboard (`GET /`)
 
-Shows only the **current user's** meals whose `eaten_at` falls on **today in the user's timezone** (see [[Profile]]), oldest first, with times shown in that timezone, plus summed totals and the [[Daily Target]]. `MealEntryRepository::findForDay()` loads entries and items in one query.
+Shows only the **current user's** meals whose `eaten_at` falls on **today in the user's timezone** (see [[Profile]]), oldest first, with times in that timezone, plus the totals of estimated meals and the [[Daily Target]].
 
-## Deleting (`POST /meals/{id}/delete`)
+## Ownership and security
 
-- Only the owner can delete. Someone else's meal returns **404**, so it doesn't reveal that the meal exists.
-- Requires a per-entry CSRF token (`meal_delete_{id}`).
+Edit, retry and delete only work for your own meals. Someone else's meal returns **404**, so it doesn't reveal that the meal exists. Each action needs its own CSRF token (`meal_edit_{id}`, `meal_retry_{id}`, `meal_delete_{id}`). Invalid token → **403**.
 
 ## Not yet implemented
 
-- Editing an item's grams or macros after logging
 - Choosing a different time or date for a meal
 - Viewing previous days

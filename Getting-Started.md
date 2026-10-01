@@ -12,7 +12,7 @@
 git clone git@github.com:gaismalis/calorie-tracker.git
 cd calorie-tracker
 make setup     # composer install, start Postgres, run migrations, create test DB, create .env.local
-make start     # start Postgres + migrations + dev server on http://127.0.0.1:8000
+make start     # Postgres + migrations + dev server on http://127.0.0.1:8000 + background worker
 ```
 
 Open http://127.0.0.1:8000, register an account and log a meal. Stop the server with **Ctrl+C**.
@@ -24,8 +24,9 @@ Out of the box the app uses the **`random` fake provider**, so logging meals cos
 | Command | What it does |
 |---|---|
 | `make setup` | First-time setup. Safe to re-run. Creates `.env.local` with `NUTRITION_PROVIDER=random` only if the file doesn't exist |
-| `make start` | Starts Postgres, applies migrations, prints the active nutrition provider, runs the app |
+| `make start` | Starts Postgres, applies migrations, prints the active nutrition provider, runs the app **and the background worker**. Ctrl+C stops both |
 | `make server` | Only the PHP dev server (Postgres must already be running) |
+| `make worker` | Only the Messenger worker (`messenger:consume async -vv`), which runs background meal estimates and retries |
 | `make db` / `make stop` | Start / stop the Postgres container. `stop` keeps the data |
 | `make migrate` | Apply pending migrations |
 | `make test-db` | Create and migrate the test database |
@@ -42,8 +43,12 @@ composer install
 docker compose up -d --wait
 php bin/console doctrine:migrations:migrate -n
 php -S 127.0.0.1:8000 -t public
+# in a second terminal:
+php bin/console messenger:consume async -vv
 ```
 </details>
+
+**The worker loads the code once.** After changing PHP code that background jobs use, restart `make start` / `make worker`.
 
 ## Docker isolation
 

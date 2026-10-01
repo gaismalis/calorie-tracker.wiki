@@ -21,6 +21,12 @@ src/
 │   ├── MealEntry.php                  one logged meal (raw text + totals)
 │   └── MealItem.php                   one food item within a meal
 ├── Form/                              Registration, Profile, WeightEntry form types
+├── Meal/
+│   ├── MealEstimation.php             save → 5 s estimate → background retries → failed / manual retry
+│   ├── MealStatus.php                 pending | estimated | failed
+│   └── EstimationOutcome.php
+├── Message/EstimateMeal.php           queued background estimate
+├── MessageHandler/EstimateMealHandler.php
 ├── Nutrition/                         AI layer (see Nutrition Providers page)
 │   ├── NutritionEstimator.php         interface
 │   ├── NutritionEstimatorFactory.php  picks implementation from NUTRITION_PROVIDER
@@ -30,9 +36,11 @@ src/
 │   └── NutritionEstimationException.php
 ├── Profile/                           Sex, ActivityLevel enums
 └── Repository/
+assets/controllers/meal_adjust_controller.js   live kcal/macro preview when changing grams
 templates/
 ├── base.html.twig
 ├── meal/dashboard.html.twig
+├── meal/edit.html.twig                "Does this look right?" page
 ├── registration/register.html.twig
 └── security/login.html.twig
 ```
@@ -55,7 +63,9 @@ user 1 ──── * meal_entry 1 ──── * meal_item
 |---|---|
 | `raw_text` | Exactly what the user typed. Kept so entries can be re-estimated later with a better model |
 | `eaten_at` | When it was eaten (currently = time of logging) |
-| `estimated_by` | Which provider/model produced the numbers, e.g. `random` or `gemini:gemini-2.5-flash-001` |
+| `status` | `pending`, `estimated` or `failed` (see [[Meal Logging]]) |
+| `estimated_by` | Which provider/model produced the numbers, e.g. `random` or `gemini:gemini-3.5-flash-lite`. Null until estimated |
+| `estimation_attempts`, `last_estimation_attempt_at`, `last_estimation_error` | Retry bookkeeping |
 | `kcal`, `protein`, `carbs`, `fat` | Totals, **always recomputed from the items** in PHP (`MealEntry::recalculateTotals()`), never taken from the AI |
 
 Indexed on `(user_id, eaten_at)` for per-day queries.
@@ -68,4 +78,6 @@ Deleting a user cascades to their entries; deleting an entry cascades to its ite
 
 - **The AI provider sits behind an interface** (`NutritionEstimator`), so providers can be swapped by config and tests never call a real API.
 - **Don't trust AI arithmetic.** Providers return per-item numbers; PHP sums them. Negative or non-numeric values from an AI are clamped to 0.
-- **Store raw text and items separately**, so a single wrong item can be fixed later (planned) and old entries can be re-parsed.
+- **Store raw text and items separately**, so a single wrong item can be adjusted and old entries can be re-parsed.
+- **Save first, estimate second.** What the user typed is never lost because an AI provider is slow or down.
+- **Background work uses Symfony Messenger** on the Doctrine transport, so there's no extra infrastructure (no Redis or RabbitMQ).

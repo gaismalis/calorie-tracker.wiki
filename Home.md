@@ -29,7 +29,7 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 | Log a meal in free text, AI breakdown, today's totals | ✅ done |
 | Fake `random` provider for token-free local use | ✅ done |
 | Gemini provider with model fallback and retries | ✅ done |
-| Edit items of a logged meal | ⏳ planned |
+| Instant save, 5 s estimate with adjustable grams, background retries | ✅ done |
 | Profile (sex, birth date, height, activity level, timezone) | ✅ done |
 | Weight log | ✅ done |
 | Daily target (formula estimate) on the dashboard | ✅ done |

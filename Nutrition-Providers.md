@@ -6,9 +6,11 @@ A *nutrition provider* turns free text into an approximate per-item breakdown. A
 interface NutritionEstimator
 {
     /** @throws NutritionEstimationException */
-    public function estimate(string $mealDescription): MealEstimate;
+    public function estimate(string $mealDescription, ?float $timeLimit = null): MealEstimate;
 }
 ```
+
+`$timeLimit` is how many seconds the **whole** estimate may take, including retries and fallbacks. [[Meal Logging]] passes `5` while the user waits and `null` (the provider default) in the background.
 
 `MealEstimate` holds a list of `EstimatedItem` (`name`, `grams`, `kcal`, `protein`, `carbs`, `fat`, `assumption`) and an `estimatedBy` string that is stored on the entry.
 
@@ -61,7 +63,9 @@ Use it to click through the app without spending tokens.
 | 400, 401, 403 (bad key or request) | **Fail immediately.** Another model won't help |
 | Every model failed | `NutritionEstimationException` listing every attempt, e.g. `All Gemini models failed. model-a: Gemini returned HTTP 503: … \| model-b: …` |
 
-Each attempt has a 20 s idle timeout and a 25 s maximum. The model that actually answered is stored in `estimatedBy` (`gemini:<modelVersion>`).
+Each attempt has a 20 s idle timeout and a 25 s maximum.
+
+**With a time limit** (e.g. 5 s): each request is capped at the remaining time. A retry wait that wouldn't leave at least 0.5 s for the next attempt is skipped (it moves to the next model instead). When less than 0.5 s remains, it stops with `Time limit of 5s reached. …` listing the attempts so far. Time and waits go through Symfony's `ClockInterface`, so tests run instantly with `MockClock`. The model that actually answered is stored in `estimatedBy` (`gemini:<modelVersion>`).
 
 **Why `gemini-3.5-flash-lite` first?** Measured on 2026-10-01:
 
