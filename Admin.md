@@ -1,6 +1,6 @@
 # Admin
 
-Back office at **`/admin`**, built with **EasyAdmin 5**. Admins see an **Admin** link in the app's top menu.
+Back office at **`/admin`**, built with **EasyAdmin 5**. The app and the admin **don't link to each other**: open `/admin` (or `/admin/login`) directly.
 
 ## Login: separate from the app
 
@@ -21,6 +21,8 @@ php bin/console app:user:admin you@example.com --revoke   # take away
 ```
 
 After that, admins can also grant or revoke admin for others on a user's edit page.
+
+A local-only account `admin` / `admin` exists in the dev database (created by hand, not in git). It works only on the admin login, because the app's login field requires an email address.
 
 ## Pages
 
