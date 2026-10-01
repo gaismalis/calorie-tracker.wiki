@@ -8,6 +8,7 @@ Page: **Profile** in the top menu (`/profile`).
 | Birth date | no | at least 13 years old, under 120 | Age in the calorie formula |
 | Height (cm) | no | 100–250 | Calorie formula |
 | Activity level | no | 5 levels (see [[Daily Target]]) | Multiplier from BMR to daily burn |
+| Weekly goal | yes, default *Keep my weight* | lose 1 / 0.75 / 0.5 / 0.25 kg, keep, gain 0.25 / 0.5 kg per week | Daily target (see [[Daily Target]]) |
 | Timezone | **yes** | valid timezone, default `Europe/Riga` | When your day starts and ends |
 
 All fields except timezone are optional. Until they're filled in, the dashboard says what's missing instead of showing a target.

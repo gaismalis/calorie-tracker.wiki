@@ -34,7 +34,8 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 | Weight log | ✅ done |
 | Daily target (formula estimate) on the dashboard | ✅ done |
 | Weight trend + adaptive daily expenditure from own data | ✅ done |
-| Calorie goals (lose / gain) | ⏳ planned |
+| Weekly goal (lose / gain) and daily target | ✅ done |
+| Browse previous days, log meals for an earlier time | ✅ done |
 | Exercise logging | ⏳ planned |
 | Admin back office (EasyAdmin) | ⏳ planned |
 | Reports | ⏳ planned |

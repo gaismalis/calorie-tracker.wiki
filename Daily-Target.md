@@ -67,6 +67,28 @@ Example: male, 30 years, 180 cm, 80 kg, moderate → BMR 1 780 → **~2 759 kcal
 
 If something is missing and there's no adaptive estimate either, the dashboard says what to add, e.g. *"To see your daily calorie target, add your height and activity level in your profile and log your weight."*
 
-## The target is maintenance
+## Weekly goal → daily target
 
-Both estimates are what keeps your weight **stable**. There are no goals (lose or gain X kg) yet.
+Both estimates above are **maintenance**: what keeps your weight stable. The dashboard target also includes your **weekly goal** from the [[Profile]]:
+
+```
+target = daily burn + weekly goal kg × 7700 / 7
+```
+
+| Weekly goal | Per day |
+|---|---|
+| Lose 1 kg | −1 100 kcal |
+| Lose 0.75 kg | −825 kcal |
+| Lose 0.5 kg | −550 kcal |
+| Lose 0.25 kg | −275 kcal |
+| Keep my weight (default) | 0 |
+| Gain 0.25 kg | +275 kcal |
+| Gain 0.5 kg | +550 kcal |
+
+- **Safety floor:** the target is never below **1 200 kcal/day**. When the floor applies, the dashboard says *"Limited to 1200 kcal/day: eating less than that isn't safe without medical supervision."*
+- The dashboard explains the target, e.g. *"Goal: lose 0.5 kg/week, so ~550 kcal/day below the ~2507 you burn."* Without a goal: *"Goal: keep your weight. Set a goal"*.
+- The bar and "left / over" compare today's intake with the **target**.
+
+Code: `EnergyEstimate::targetFor()` and `EnergyEstimate::dailyAdjustment()`.
+
+**The adaptive estimate keeps working while you diet:** it measures what you actually burn from intake and trend, so when your body adapts to eating less, the target follows.
