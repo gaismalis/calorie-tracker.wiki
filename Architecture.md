@@ -13,8 +13,11 @@ src/
 │   ├── RegistrationController.php     /register
 │   └── SecurityController.php         /login, /logout
 ├── Energy/
-│   ├── EnergyCalculator.php           BMR / daily burn estimate (see Daily Target page)
-│   └── EnergyEstimate.php
+│   ├── EnergyCalculator.php           best daily burn estimate: adaptive, else formula (see Daily Target page)
+│   ├── EnergyEstimate.php
+│   ├── AdaptiveTdeeCalculator.php     daily burn from own intake + weight trend
+│   ├── AdaptiveTdee.php
+│   └── WeightTrend.php                smoothed weight (10 %/day moving average)
 ├── Entity/
 │   ├── User.php                       account + profile (sex, birth date, height, activity, timezone)
 │   ├── WeightEntry.php                one weight per user per day

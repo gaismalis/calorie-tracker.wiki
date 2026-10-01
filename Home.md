@@ -33,7 +33,7 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 | Profile (sex, birth date, height, activity level, timezone) | ✅ done |
 | Weight log | ✅ done |
 | Daily target (formula estimate) on the dashboard | ✅ done |
-| Adaptive TDEE from weight trend | ⏳ planned |
+| Weight trend + adaptive daily expenditure from own data | ✅ done |
 | Calorie goals (lose / gain) | ⏳ planned |
 | Exercise logging | ⏳ planned |
 | Admin back office (EasyAdmin) | ⏳ planned |
