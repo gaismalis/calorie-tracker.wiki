@@ -4,7 +4,7 @@ The core loop of the app: type what you ate → get an estimate → adjust if ne
 
 ## User flow
 
-1. On the dashboard (`/`), type what you ate, e.g. *"2 eggs, toast with butter and a coffee with milk"*, and press **Log meal**.
+1. On the dashboard (`/`), type what you ate, e.g. *"2 eggs, toast with butter and a coffee with milk"*, optionally a **time** (empty = now), and press **Log meal**.
 2. The meal is **saved immediately**, then the AI is asked for an estimate. You wait **at most 5 seconds**.
 3. **If the AI answers within 5 s**, you see the **"Does this look right?"** page:
    - every item with its **grams** in an input, plus kcal, protein (P), carbs (C), fat (F) and the AI's assumptions (e.g. *"big tablespoon ≈ 30 g"*);
@@ -65,9 +65,24 @@ In the background, "no food found" marks the meal **failed**: the user typed it 
 - **Proportional scaling** (`MealItem::changeGrams()`): kcal and macros are multiplied by `new grams / current grams`. The AI is **not** asked again: it's instant, free, and as accurate as the original estimate. Items estimated at 0 g keep their values.
 - The browser preview (Stimulus controller `meal-adjust`) and the server use the same calculation. The server's result is what's saved.
 
-## Dashboard (`GET /`)
+## Dashboard (`GET /`) and previous days (`GET /day/YYYY-MM-DD`)
 
-Shows only the **current user's** meals whose `eaten_at` falls on **today in the user's timezone** (see [[Profile]]), oldest first, with times in that timezone, plus the totals of estimated meals and the [[Daily Target]].
+Shows only the **current user's** meals whose `eaten_at` falls on the day **in the user's timezone** (see [[Profile]]), oldest first, with times in that timezone, plus the totals of estimated meals and the [[Daily Target]].
+
+- **← / →** move one day back or forward; **Today** jumps back. There's no "→" on today.
+- `/` is always today. `/day/<today>` and future dates redirect to `/`. A non-existent date (e.g. `2026-02-30`) → 404.
+- Days are calendar days in the user's timezone (DST days are 23 or 25 hours).
+
+### Logging for another day or time
+
+The meal form has an optional **time** field (`HH:MM`):
+
+| Where | Time empty | Time given |
+|---|---|---|
+| Today (`/`) | now | today at that time; a time more than 5 minutes in the future is rejected |
+| Past day (`/day/…`) | **12:00** that day | that day at that time |
+
+On a past day the form also sends the date. After logging, adjusting, retrying or deleting, you go back to **the meal's own day**, including after validation errors.
 
 ## Ownership and security
 
@@ -75,5 +90,4 @@ Edit, retry and delete only work for your own meals. Someone else's meal returns
 
 ## Not yet implemented
 
-- Choosing a different time or date for a meal
-- Viewing previous days
+- Changing the time or date of a meal that's already logged
