@@ -1,6 +1,15 @@
 # Admin
 
-Back office at **`/admin`**, built with **EasyAdmin 5**. Only users with `ROLE_ADMIN` can open it; everyone else gets **403** (anonymous users are sent to login). Admins see an **Admin** link in the top menu.
+Back office at **`/admin`**, built with **EasyAdmin 5**. Admins see an **Admin** link in the app's top menu.
+
+## Login: separate from the app
+
+The admin has its **own login** at `/admin/login` (its own Symfony firewall `admin`):
+
+- Anyone who isn't logged into the admin, including people logged into the app, gets the **admin login screen**, never an error page.
+- **Only admins can log in there.** Others see *"This account doesn't have admin access."* (`App\Security\AdminUserChecker`).
+- Admins use the same email and password as in the app but log in **separately**. Logging out of the admin (user menu → Sign out, `/admin/logout`) keeps you logged into the app, and the other way round. Both logins share one PHP session, so both firewalls use `invalidate_session: false` on logout.
+- The admin login form uses a **session CSRF token** (`admin_authenticate`). The app's login uses a stateless token that needs the app's JavaScript, which EasyAdmin's login page doesn't load.
 
 ## Becoming an admin
 
@@ -33,7 +42,9 @@ All admin times are in **UTC** (labelled), not in the user's timezone.
 | `src/Controller/Admin/MealEntryCrudController.php` | Meals; items via `templates/admin/field/meal_items.html.twig` |
 | `src/Controller/Admin/WeightEntryCrudController.php` | Weights |
 | `src/Command/UserAdminCommand.php` | `app:user:admin` |
-| `config/packages/security.yaml` | `^/admin` → `ROLE_ADMIN` (this protects every admin URL, not only the menu) |
+| `src/Controller/Admin/AdminSecurityController.php` | `/admin/login`, `/admin/logout` |
+| `src/Security/AdminUserChecker.php` | Rejects non-admins at admin login |
+| `config/packages/security.yaml` | `admin` firewall for `^/admin`; access control `^/admin` → `ROLE_ADMIN` (protects every admin URL, not only the menu) |
 
 **EasyAdmin 5 differs from version 4**, and most examples online are for 4. The installed package ships an up-to-date guide at `vendor/easycorp/easyadmin-bundle/skills/easyadmin/SKILL.md`, with `references/api.md` listing every method that exists. Examples: `MenuItem::linkTo(XCrudController::class, 'Label', 'icon')` instead of `linkToCrud()`, and custom page templates use the `content_title` / `main` blocks.
 

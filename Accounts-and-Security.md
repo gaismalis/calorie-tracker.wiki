@@ -12,14 +12,15 @@
 
 - Symfony `form_login` with CSRF protection.
 - **Remember me** checkbox: stays logged in for 30 days.
-- After login → dashboard. After logout → login page.
+- After login → dashboard. After logout → login page. Logging out of the app doesn't log you out of the [[Admin]] (separate login).
 
 ## Access rules
 
 | Path | Access |
 |---|---|
 | `/login`, `/register` | Public |
-| `/admin/**` | Admins only (`ROLE_ADMIN`), see [[Admin]] |
+| `/admin/login` | Public (admin login) |
+| `/admin/**` | Admins only (`ROLE_ADMIN`), **separate login**, see [[Admin]] |
 | everything else | Logged-in users (`ROLE_USER`) |
 
 Anonymous users are redirected to `/login`.
