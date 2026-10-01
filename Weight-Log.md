@@ -10,6 +10,21 @@ Page: **Weight** in the top menu (`/weight`).
 - Validation: 20–400 kg, and no future dates. On error, nothing is saved.
 - Tip shown on the page: weigh in the morning, after the toilet and before eating, for consistent numbers.
 
+## Chart
+
+**Weight and trend** above the history: weigh-ins as orange dots, the trend as a blue line, with the current trend labelled at the end (e.g. *83.2 kg*).
+
+- Range: **30 days**, **90 days** (default) or **1 year** (`/weight?range=30|90|365`).
+- **Hover** (or focus the chart and use **← →**): a crosshair snaps to the nearest day and a tooltip shows the date, that day's weigh-in and trend.
+- Needs at least **two weigh-ins** in the range; otherwise *"Log your weight on at least two days in this period to see a chart."*
+- The History table below shows the same data without hovering.
+
+How it's built:
+- `App\Chart\WeightChart`: a pure PHP view model that turns weights + trend into SVG coordinates, clean y-ticks (0.5/1/2/5… kg, at most 6) and date ticks ending on today. Unit tested.
+- `templates/weight/_chart.html.twig`: inline SVG, no chart library.
+- `assets/controllers/weight_chart_controller.js`: the hover/keyboard layer; tooltip text is set with `textContent`.
+- Colours: categorical slots 1 (blue `#2a78d6`, trend) and 2 (orange `#eb6834`, weigh-ins), checked with the dataviz palette validator on the white card (lightness, chroma, colour-blind separation, contrast: all pass). Marks follow the data-viz specs: 2px line, 8px dots with a 2px surface ring, hairline gridlines, labels in text colours (never the series colour).
+
 ## History
 
 Newest first, last 60 entries, with the change from the previous logged day (e.g. `-0.4`) and the **trend**.

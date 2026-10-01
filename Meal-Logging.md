@@ -88,6 +88,6 @@ On a past day the form also sends the date. After logging, adjusting, retrying o
 
 Edit, retry and delete only work for your own meals. Someone else's meal returns **404**, so it doesn't reveal that the meal exists. Each action needs its own CSRF token (`meal_edit_{id}`, `meal_retry_{id}`, `meal_delete_{id}`). Invalid token → **403**.
 
-## Not yet implemented
+### Changing when a meal was eaten
 
-- Changing the time or date of a meal that's already logged
+The adjust page (`/meals/{id}/edit`) has **Eaten on [date] at [time]**, prefilled in your timezone. Changing it moves the meal, and **Save** takes you to its new day. Invalid date/time → *"Enter a valid date and time."*; future → *"You can't log meals in the future."* (HTTP 422, nothing changes).

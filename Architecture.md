@@ -4,6 +4,8 @@ Classic server-rendered Symfony app: controllers + Twig templates, Doctrine ORM 
 
 ```
 src/
+├── Chart/
+│   └── WeightChart.php                SVG geometry for the weight chart
 ├── Command/
 │   └── GeminiModelsCommand.php        app:gemini:models
 ├── Controller/
@@ -41,6 +43,7 @@ src/
 └── Repository/
 assets/controllers/meal_adjust_controller.js   live kcal/macro preview when changing grams
 assets/controllers/confirm_delete_controller.js two-click delete (✕ → red trash → delete)
+assets/controllers/weight_chart_controller.js   chart crosshair + tooltip
 templates/
 ├── base.html.twig
 ├── meal/dashboard.html.twig

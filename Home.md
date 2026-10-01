@@ -38,4 +38,6 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 | Browse previous days, log meals for an earlier time | ✅ done |
 | Exercise logging | ⏳ planned |
 | Admin back office (EasyAdmin) | ⏳ planned |
+| Weight chart (weigh-ins + trend, hover) | ✅ done |
+| Change a meal's date/time | ✅ done |
 | Reports | ⏳ planned |
