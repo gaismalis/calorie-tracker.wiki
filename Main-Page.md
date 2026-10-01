@@ -33,9 +33,12 @@ A collapsible section, **closed by default**, titled e.g. *"Today's log · 2 mea
 
 It **stays open on the same tab** after you delete, retry or adjust something from it (those actions come back with `?log=food` / `?log=exercise`, which opens the log on that tab and scrolls it into view). It also **opens by itself** when something needs attention (⏳ estimating, or *Couldn't estimate* with **Retry**), on the tab where that is. While something is estimating, the page refreshes every 10 s.
 
-## 5. The + button and the dialog
+## 5. Adding: + button / Meal and Exercise buttons, and the dialog
 
-Floating **+** at the bottom right → **🍽 Meal** or **🏃 Exercise**. Everything happens in **one dialog**, without leaving the page:
+- **Narrow screens (phones, < 768 px):** floating **+** at the bottom right (within thumb reach) → **🍽 Meal** or **🏃 Exercise**.
+- **Wide screens (≥ 768 px):** the floating button is hidden; **＋ Meal** and **＋ Exercise** buttons sit at the top right of the content, above the overview.
+
+Both open the same **dialog**, without leaving the page:
 
 1. **Describe it**: text box and optional time (empty = now; on a past day, empty = 12:00). The button shows *Estimating…* while the AI works.
 2. **"We think it's about 762 kcal"** (exercise: *"We think you burned about 360 kcal"*), with protein/carbs/fat for meals and a **slider**:
