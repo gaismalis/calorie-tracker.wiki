@@ -11,6 +11,7 @@ Current URL: https://calorie-tracker-production-ee3c.up.railway.app
 - **FrankenPHP** image (PHP 8.4 + Caddy), extensions `pdo_pgsql intl opcache zip apcu`.
 - Build: `composer install --no-dev`, `importmap:install` + `asset-map:compile` (CSS/JS), `cache:warmup`. No database is needed during the build (`server_version: '16'` in `doctrine.yaml`).
 - Start (`docker/start.sh`):
+  0. logs a short diagnosis: PHP version, whether `pdo_pgsql` is loaded, database scheme/host (never the password)
   1. `doctrine:migrations:migrate`: the database schema is updated on every deploy
   2. **Messenger worker** in the background (AI retries, emails), restarted every hour / after 256 MB / after a crash
   3. FrankenPHP serving `public/` on **`$PORT`**, plain HTTP (Railway's proxy terminates HTTPS) (`docker/Caddyfile`)
@@ -62,5 +63,7 @@ Changes made inside the container are lost on the next deploy; change things thr
 |---|---|
 | 404 with an empty page (server `railway-hikari`) | No healthy deployment: check *Deployments* → build/deploy logs; or the domain points to a different port than the app's `$PORT` |
 | 500 on every page | Missing `APP_SECRET` or `DATABASE_URL`; check the logs |
+| `could not find driver` during migrations, container restarting | PHP without the PostgreSQL driver: Railway built **without the Dockerfile** (*Settings → Build → Builder* must be **Dockerfile**). `composer.json` also declares `ext-pdo_pgsql`, so other builders install it. The first log lines (`[start] … pdo_pgsql: yes/MISSING`, `[start] database: …`) show what the container has |
+| `[start] database: -://NOT SET` | `DATABASE_URL` isn't set on the app service (should be `${{Postgres.DATABASE_URL}}`) |
 | Meals stay "Estimating…" | Worker not running or `GEMINI_API_KEY` wrong: logs show `Estimation failed` |
 | No emails arrive | `MAILER_DSN` is `null://null` or the provider rejects `MAILER_FROM` |
