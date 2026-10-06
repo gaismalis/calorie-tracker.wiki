@@ -27,7 +27,7 @@ Out of the box the app uses the **`random` fake provider**, so logging meals cos
 | `make start` | Starts Postgres, applies migrations, prints the active nutrition provider, runs the app **and the background worker**. Ctrl+C stops both |
 | `make server` | Only the PHP dev server (Postgres must already be running) |
 | `make worker` | Only the Messenger worker (`messenger:consume async -vv`), which runs background meal estimates and retries |
-| `make db` / `make stop` | Start / stop Postgres and Adminer. `stop` keeps the data |
+| `make db` / `make stop` | Start / stop Postgres, Adminer and Mailpit. `stop` keeps the data |
 | `make migrate` | Apply pending migrations |
 | `make test-db` | Create and migrate the test database |
 | `make test` | Run the test suite |
@@ -59,6 +59,8 @@ php bin/console messenger:consume async -vv
 | Terminal | `docker compose exec database psql -U app -d app` |
 | Test database | `app_test` (same server and user) |
 
+**Email in development:** everything the app sends (confirmation, password reset) lands in **Mailpit** at **http://127.0.0.1:8025**. Nothing is really sent.
+
 Adminer is like phpMyAdmin, but for PostgreSQL. phpMyAdmin itself only supports MySQL. It starts with `make db` / `make start`. Both Adminer and Postgres listen on `127.0.0.1` only, and the password is the local-development default.
 
 ## Docker isolation
@@ -67,7 +69,7 @@ The Compose project is explicitly named `calorie-tracker` (`compose.yaml`). It c
 
 | Resource | Name |
 |---|---|
-| Containers | `calorie-tracker-database-1` (postgres:16-alpine), `calorie-tracker-adminer-1` (adminer, port 8081) |
+| Containers | `calorie-tracker-database-1` (postgres:16-alpine), `calorie-tracker-adminer-1` (adminer, port 8081), `calorie-tracker-mailer-1` (mailpit, ports 1025 SMTP and 8025 web) |
 | Network | `calorie-tracker_default` |
 | Volume | `calorie-tracker_database_data` |
 
@@ -83,5 +85,7 @@ Defaults live in `.env` (committed). Put **secrets and personal overrides in `.e
 | `NUTRITION_PROVIDER` | `random` | `random` (fake) or `gemini` |
 | `GEMINI_API_KEY` | *(empty)* | Needed only when `NUTRITION_PROVIDER=gemini` |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite,gemini-3.5-flash` | Gemini models to try, in order (see [[Nutrition Providers]]) |
-| `MAILER_DSN` | `null://null` | Email is not used yet |
+| `MAILER_DSN` | `smtp://127.0.0.1:1025` (Mailpit) | Where email goes; production: your email provider |
+| `MAILER_FROM` | `Calorie Tracker <noreply@calorie-tracker.local>` | Sender of account emails |
+| `DEFAULT_URI` | `http://127.0.0.1:8000` | The app's address, used for links in emails sent by the worker; production: the public URL |
 

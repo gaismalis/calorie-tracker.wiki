@@ -29,6 +29,7 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 | Feature | State |
 |---|---|
 | Registration / login | ✅ done |
+| Email confirmation, forgot password | ✅ done |
 | Log a meal in free text, AI breakdown, today's totals | ✅ done |
 | Fake `random` provider for token-free local use | ✅ done |
 | Gemini provider with model fallback and retries | ✅ done |
