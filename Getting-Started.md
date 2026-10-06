@@ -27,7 +27,7 @@ Out of the box the app uses the **`random` fake provider**, so logging meals cos
 | `make start` | Starts Postgres, applies migrations, prints the active nutrition provider, runs the app **and the background worker**. Ctrl+C stops both |
 | `make server` | Only the PHP dev server (Postgres must already be running) |
 | `make worker` | Only the Messenger worker (`messenger:consume async -vv`), which runs background meal estimates and retries |
-| `make db` / `make stop` | Start / stop the Postgres container. `stop` keeps the data |
+| `make db` / `make stop` | Start / stop Postgres and Adminer. `stop` keeps the data |
 | `make migrate` | Apply pending migrations |
 | `make test-db` | Create and migrate the test database |
 | `make test` | Run the test suite |
@@ -50,17 +50,28 @@ php bin/console messenger:consume async -vv
 
 **The worker loads the code once.** After changing PHP code that background jobs use, restart `make start` / `make worker`.
 
+## Database
+
+| | |
+|---|---|
+| Web UI (Adminer) | **http://127.0.0.1:8081** → System *PostgreSQL*, Server `database`, Username `app`, Password `!ChangeMe!`, Database `app` |
+| Direct connection | `postgresql://app:!ChangeMe!@127.0.0.1:5433/app` (e.g. PhpStorm → Database → PostgreSQL) |
+| Terminal | `docker compose exec database psql -U app -d app` |
+| Test database | `app_test` (same server and user) |
+
+Adminer is like phpMyAdmin, but for PostgreSQL. phpMyAdmin itself only supports MySQL. It starts with `make db` / `make start`. Both Adminer and Postgres listen on `127.0.0.1` only, and the password is the local-development default.
+
 ## Docker isolation
 
 The Compose project is explicitly named `calorie-tracker` (`compose.yaml`). It creates only:
 
 | Resource | Name |
 |---|---|
-| Container | `calorie-tracker-database-1` (postgres:16-alpine) |
+| Containers | `calorie-tracker-database-1` (postgres:16-alpine), `calorie-tracker-adminer-1` (adminer, port 8081) |
 | Network | `calorie-tracker_default` |
 | Volume | `calorie-tracker_database_data` |
 
-Postgres is published on `127.0.0.1:5433`, not the default 5432, to avoid clashing with other local databases. `docker compose down -v` (run in this repo) removes exactly these three things and nothing else.
+Postgres is published on `127.0.0.1:5433`, not the default 5432, to avoid clashing with other local databases. `docker compose down -v` (run in this repo) removes exactly these things and nothing else.
 
 ## Configuration
 
