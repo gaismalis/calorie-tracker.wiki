@@ -1,0 +1,66 @@
+# Deployment
+
+Production runs on **Railway** from the `main` branch: every push to `main` builds and deploys automatically.
+
+Current URL: https://calorie-tracker-production-ee3c.up.railway.app
+
+## How the container works
+
+`Dockerfile` (repo root), which Railway picks up automatically:
+
+- **FrankenPHP** image (PHP 8.4 + Caddy), extensions `pdo_pgsql intl opcache zip apcu`.
+- Build: `composer install --no-dev`, `importmap:install` + `asset-map:compile` (CSS/JS), `cache:warmup`. No database is needed during the build (`server_version: '16'` in `doctrine.yaml`).
+- Start (`docker/start.sh`):
+  1. `doctrine:migrations:migrate`: the database schema is updated on every deploy
+  2. **Messenger worker** in the background (AI retries, emails), restarted every hour / after 256 MB / after a crash
+  3. FrankenPHP serving `public/` on **`$PORT`**, plain HTTP (Railway's proxy terminates HTTPS) (`docker/Caddyfile`)
+- Logs: errors are written to stderr as JSON → Railway **Deployments → Logs**.
+- In `prod`, Symfony trusts the proxy's `X-Forwarded-*` headers (`TRUSTED_PROXIES`), so links in emails are `https://…` and cookies are secure.
+
+## Railway setup
+
+**Services:** the app (from this GitHub repo) + a **PostgreSQL** database (*New → Database → PostgreSQL*).
+
+**Networking:** *Settings → Networking → Generate Domain*. Leave the port to Railway: it sets `PORT` and the app listens on it. If the domain asks for a port, use the one shown in the deploy logs (Railway's `PORT`).
+
+**Variables** (app service → *Variables*):
+
+| Variable | Value | Notes |
+|---|---|---|
+| `APP_SECRET` | random 32+ characters | e.g. `openssl rand -hex 16`; never reuse the dev one |
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` | reference to the Railway Postgres service |
+| `DEFAULT_URI` | `https://calorie-tracker-production-ee3c.up.railway.app` | the public URL, used for links in emails |
+| `NUTRITION_PROVIDER` | `gemini` | `random` = fake numbers |
+| `GEMINI_API_KEY` | your key | |
+| `GEMINI_MODEL` | *(optional)* | default `gemini-3.5-flash-lite,gemini-3.5-flash` |
+| `MAILER_DSN` | your email provider's DSN | until set, use `null://null` = **emails are discarded** (no confirmation / password reset mails) |
+| `MAILER_FROM` | `Calorie Tracker <noreply@your-domain>` | an address your email provider has verified |
+
+`APP_ENV=prod` is already set by the image.
+
+## Testing the image locally
+
+```bash
+docker build -t calorie-tracker-prod-test .
+docker run --rm -p 127.0.0.1:8090:8090 -e PORT=8090 -e APP_SECRET=$(openssl rand -hex 16) \
+  -e 'DATABASE_URL=postgresql://app:!ChangeMe!@host.docker.internal:5433/app?serverVersion=16&charset=utf8' \
+  -e NUTRITION_PROVIDER=random -e MAILER_DSN=null://null calorie-tracker-prod-test
+# → http://127.0.0.1:8090 ; afterwards: docker rmi calorie-tracker-prod-test
+```
+
+## Useful commands (Railway CLI)
+
+- `railway logs`: live logs
+- `railway ssh`: shell in the running container (e.g. `php bin/console app:user:admin you@example.com`)
+- `railway connect`: `psql` into the production database
+
+Changes made inside the container are lost on the next deploy; change things through git.
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+|---|---|
+| 404 with an empty page (server `railway-hikari`) | No healthy deployment: check *Deployments* → build/deploy logs; or the domain points to a different port than the app's `$PORT` |
+| 500 on every page | Missing `APP_SECRET` or `DATABASE_URL`; check the logs |
+| Meals stay "Estimating…" | Worker not running or `GEMINI_API_KEY` wrong: logs show `Estimation failed` |
+| No emails arrive | `MAILER_DSN` is `null://null` or the provider rejects `MAILER_FROM` |

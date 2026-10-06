@@ -22,6 +22,7 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 - [[Accounts and Security]]: registration, login, access rules
 - [[Admin]]: back office for managing users
 - [[Testing]]: how to run and write tests
+- [[Deployment]]: production on Railway
 - [[TODO]]: planned work and ideas
 
 ## Status
