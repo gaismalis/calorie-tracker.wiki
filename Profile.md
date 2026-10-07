@@ -11,7 +11,7 @@ Page: **Profile** in the top menu (`/profile`).
 | Weekly goal | yes, default *Keep my weight* | lose 1 / 0.75 / 0.5 / 0.25 kg, keep, gain 0.25 / 0.5 kg per week | Daily target (see [[Daily Target]]) |
 | Timezone | **yes** | valid timezone, default `Europe/Riga` | When your day starts and ends |
 
-All fields except timezone are optional. Until they're filled in, the dashboard says what's missing instead of showing a target.
+All fields except timezone are optional. With just a weigh-in the app already estimates what you burn, using defaults for missing details (see [[Daily Target]]); each detail you add makes it more accurate.
 
 Invalid input returns the form with errors (HTTP 422) and **nothing is saved**.
 

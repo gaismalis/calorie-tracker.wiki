@@ -77,9 +77,20 @@ Until 2026-10-01 these levels included workouts ("exercise 3–5 days/week"). No
 
 Inputs come from the [[Profile]] (sex, birth date, height, activity level) and the **latest** entry in the [[Weight Log]].
 
+**A weight is enough.** Profile details that aren't filled in are replaced by defaults (`EnergyCalculator::DEFAULT_*`), and the overview says it's a **rough estimate** and which details would improve it:
+
+| Missing | Default |
+|---|---|
+| Sex | constant −78, halfway between male (+5) and female (−161) |
+| Birth date | 35 years |
+| Height | 170 cm |
+| Everyday activity | *Mostly sitting* (× 1.2); workouts are added on top anyway |
+
+Example: only a weight of 80 kg → BMR `10×80 + 6.25×170 − 5×35 − 78` ≈ 1 610 → **~1 932 kcal/day**. Without any weigh-in there's no estimate: the overview asks for one (＋ Weight).
+
 Example: male, 30 years, 180 cm, 80 kg, moderate → BMR 1 780 → **~2 759 kcal/day**.
 
-If something is missing and there's no adaptive estimate either, the dashboard says what to add, e.g. *"To see your daily calorie target, add your height and activity level in your profile and log your weight."*
+If there's no weight at all (and no adaptive estimate), the overview says *"To see what you burn and your daily target, log your weight…"*.
 
 ## Weekly goal → daily target
 
