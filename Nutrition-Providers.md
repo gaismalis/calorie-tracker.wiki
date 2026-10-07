@@ -86,7 +86,7 @@ Approximate numbers are the goal, so the fast model wins. Put a stronger model f
 One `POST …/v1beta/models/{model}:generateContent` per attempt, using Symfony HttpClient. The key goes in the `x-goog-api-key` header. The request contains:
 - system instructions: estimate realistic typical values, use the user's quantities, state guessed portions in `assumption`, answer in the user's language, return no items if there's no food;
 - `responseMimeType: application/json` + a `responseSchema`, so Gemini must return `{ "items": [ … ] }`;
-- `temperature: 0.2`.
+- no `temperature`/`topP`/`topK` and no thinking settings: Google deprecated them (newer models will answer 400), so the model's defaults are used. To tune thinking later, use `thinkingConfig.thinkingLevel` (`minimal`/`low`/`medium`/`high`, supported levels vary by model), never `thinkingBudget`.
 
 ### Response handling
 
