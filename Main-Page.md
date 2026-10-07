@@ -46,7 +46,7 @@ Both open the same **dialog**, without leaving the page:
    - Range **40 %–250 %**, logarithmic: half and double are equally far from the centre (`factor = 2.5 ^ (position / 100)`).
    - The slider scales **every item together** (grams for meals, kcal for exercise); the headline and macros update live.
    - **Details** (collapsed): date and time, plus exact grams (meals) or kcal per activity (exercise). Editing a number there moves the slider to match. 0 removes an item.
-3. **Save** saves and returns to the page (log open). **Keep estimate**, Escape or a click outside keeps the AI's numbers; the page refreshes so the new entry shows.
+3. **Save** saves and returns to the page (log open). **Keep estimate**, Escape or a click outside keeps the AI's numbers; the page refreshes so the new entry shows. "Click outside" only counts when the press **starts** outside the dialog, so dragging a slider and letting go past the dialog's edge doesn't close it (Safari and Firefox report that as a click on the backdrop).
 
 Exceptions:
 - A calorie number **you** typed (*"gym, watch says 410 kcal"*) needs no review: saved straight away, *"Logged 410 kcal burned, as you entered."*
