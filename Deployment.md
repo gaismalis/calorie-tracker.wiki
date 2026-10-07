@@ -11,7 +11,7 @@ Current URL: https://calorie-tracker-production-ee3c.up.railway.app
 - **FrankenPHP** image (PHP 8.4 + Caddy), extensions `pdo_pgsql intl opcache zip apcu`.
 - Build: `composer install --no-dev`, `importmap:install` + `asset-map:compile` (CSS/JS), `cache:warmup`. No database is needed during the build (`server_version: '16'` in `doctrine.yaml`).
 - Start (`docker/start.sh`):
-  0. logs a short diagnosis: PHP version, whether `pdo_pgsql` is loaded, database scheme/host (never the password)
+  0. logs a short diagnosis: PHP version, whether `pdo_pgsql` is loaded, database scheme/host (never the password), and **stops with a clear message** if `DATABASE_URL` is missing, an unresolved `${{…}}` reference, or not a URL
   1. `doctrine:migrations:migrate`: the database schema is updated on every deploy
   2. **Messenger worker** in the background (AI retries, emails), restarted every hour / after 256 MB / after a crash
   3. FrankenPHP serving `public/` on **`$PORT`**, plain HTTP (Railway's proxy terminates HTTPS) (`docker/Caddyfile`)
@@ -63,7 +63,9 @@ Changes made inside the container are lost on the next deploy; change things thr
 |---|---|
 | 404 with an empty page (server `railway-hikari`) | No healthy deployment: check *Deployments* → build/deploy logs; or the domain points to a different port than the app's `$PORT` |
 | 500 on every page | Missing `APP_SECRET` or `DATABASE_URL`; check the logs |
-| `could not find driver` during migrations, container restarting | PHP without the PostgreSQL driver: Railway built **without the Dockerfile** (*Settings → Build → Builder* must be **Dockerfile**). `composer.json` also declares `ext-pdo_pgsql`, so other builders install it. The first log lines (`[start] … pdo_pgsql: yes/MISSING`, `[start] database: …`) show what the container has |
-| `[start] database: -://NOT SET` | `DATABASE_URL` isn't set on the app service (should be `${{Postgres.DATABASE_URL}}`) |
+| `could not find driver` during migrations | If the first log line says `pdo_pgsql: MISSING`: the image was built without the PostgreSQL driver (*Settings → Build → Builder* should be **Dockerfile**; `composer.json` also declares `ext-pdo_pgsql`). If it says `pdo_pgsql: yes`, the database URL is the problem: see the `DATABASE_URL` rows |
+| `[start] ERROR: DATABASE_URL is not set` | Add `DATABASE_URL` on the **app** service (not the database service) |
+| `[start] ERROR: DATABASE_URL is the unresolved text "${{…}}"` | The reference doesn't match a service name. In the app's *Variables*, retype the value: type `${{` and **pick the Postgres service and `DATABASE_URL` from the suggestions**. Revealing the value should show `postgresql://…railway.internal…`, not `${{…}}`. (Before this check existed, this case showed up as `could not find driver`) |
+| `[start] ERROR: DATABASE_URL is set but is not a database URL` | The value isn't `postgresql://user:password@host:port/name` |
 | Meals stay "Estimating…" | Worker not running or `GEMINI_API_KEY` wrong: logs show `Estimation failed` |
 | No emails arrive | `MAILER_DSN` is `null://null` or the provider rejects `MAILER_FROM` |
