@@ -38,7 +38,7 @@ Implementation: SymfonyCasts `reset-password-bundle` (`config/packages/reset_pas
 - Settings: `MAILER_DSN` (where mail goes), `MAILER_FROM` (sender, default `Calorie Tracker <noreply@calorie-tracker.local>`), `DEFAULT_URI` (the app's public address).
 - **Development:** all mail goes to **Mailpit**, an inbox that catches everything: **http://127.0.0.1:8025**. Nothing leaves your machine.
 - **Tests:** `MAILER_DSN=null://null`; emails are checked with Symfony's mailer assertions (`assertQueuedEmailCount`, `getMailerMessage`).
-- **Production:** set `MAILER_DSN` to an email provider (e.g. Brevo, Resend, Postmark, Mailgun via SMTP), `MAILER_FROM` to an address on a domain you own and have verified with that provider, and `DEFAULT_URI` to the public URL.
+- **Production:** **Mailgun** via its API (`symfony/mailgun-mailer`): `MAILER_DSN=mailgun+api://KEY:DOMAIN@default?region=eu`, `MAILER_FROM` on that domain, `DEFAULT_URI` = the public URL. Details in [[Deployment]] → Email.
 
 ## Access rules
 

@@ -34,10 +34,17 @@ Current URL: https://calorie-tracker-production-ee3c.up.railway.app
 | `NUTRITION_PROVIDER` | `gemini` | `random` = fake numbers |
 | `GEMINI_API_KEY` | your key | |
 | `GEMINI_MODEL` | *(optional)* | default `gemini-3.5-flash-lite,gemini-3.5-flash` |
-| `MAILER_DSN` | your email provider's DSN | until set, use `null://null` = **emails are discarded** (no confirmation / password reset mails) |
-| `MAILER_FROM` | `Calorie Tracker <noreply@your-domain>` | an address your email provider has verified |
+| `MAILER_DSN` | `mailgun+api://API_KEY:SENDING_DOMAIN@default?region=eu` | Mailgun via its web API (no SMTP ports needed). `region=eu` for EU accounts, `region=us` otherwise. `null://null` = **emails are discarded** |
+| `MAILER_FROM` | `Calorie Tracker <noreply@SENDING_DOMAIN>` | must be on the Mailgun sending domain |
 
 `APP_ENV=prod` is already set by the image.
+
+## Email (Mailgun)
+
+- Account → **API key** (a sending key is enough) → `API_KEY` in `MAILER_DSN`. Mark the variable **sealed**.
+- **Sending domain:** until you own a domain, Mailgun gives a **sandbox domain** (`sandbox….mailgun.org`). It only delivers to **authorized recipients**: add each tester's address in Mailgun (*Sending → Domains → sandbox → Authorized recipients*); they must click a confirmation email from Mailgun. Everyone else gets nothing.
+- **Own domain later:** add it in Mailgun, put the DNS records it shows (SPF, DKIM, MX/CNAME) at your registrar, wait for "verified", then switch `SENDING_DOMAIN` and `MAILER_FROM` to it.
+- Check delivery in Mailgun → *Logs*. In the app's logs, sending failures appear as errors from the worker.
 
 ## Testing the image locally
 
