@@ -15,7 +15,7 @@ Current URL: https://calorie-tracker-production-ee3c.up.railway.app
   1. `doctrine:migrations:migrate`: the database schema is updated on every deploy
   2. **Messenger worker** in the background (AI retries, emails), restarted every hour / after 256 MB / after a crash
   3. FrankenPHP serving `public/` on **`$PORT`**, plain HTTP (Railway's proxy terminates HTTPS) (`docker/Caddyfile`)
-- Logs: errors are written to stderr as JSON → Railway **Deployments → Logs**.
+- Logs: errors (and the app's own warnings, e.g. failed AI estimates) are written to stderr as JSON → Railway **Deployments → Logs**.
 - In `prod`, Symfony trusts the proxy's `X-Forwarded-*` headers (`TRUSTED_PROXIES`), so links in emails are `https://…` and cookies are secure.
 
 ## Railway setup
@@ -74,7 +74,7 @@ Changes made inside the container are lost on the next deploy; change things thr
 | `[start] ERROR: DATABASE_URL is not set` | Add `DATABASE_URL` on the **app** service (not the database service) |
 | `[start] ERROR: DATABASE_URL is the unresolved text "${{…}}"` | The reference doesn't match a service name. In the app's *Variables*, retype the value: type `${{` and **pick the Postgres service and `DATABASE_URL` from the suggestions**. Revealing the value should show `postgresql://…railway.internal…`, not `${{…}}`. (Before this check existed, this case showed up as `could not find driver`) |
 | `[start] ERROR: DATABASE_URL is set but is not a database URL` | The value isn't `postgresql://user:password@host:port/name` |
-| Meals stay "Estimating…" | Worker not running or `GEMINI_API_KEY` wrong: logs show `Estimation failed` |
+| Meals stay "Estimating…" or end as "Couldn't estimate" | Logs show `Estimation failed` with the AI's error (app warnings always reach the log in prod, `app_warnings` handler). The same error is stored per entry: Railway → Postgres → **Data** → `select id, raw_text, status, last_estimation_error from meal_entry order by id desc limit 5;`. Typical: `GEMINI_API_KEY is not set`, `HTTP 400: API key not valid`, `HTTP 403` (key from another Google project / billing), `HTTP 404` (bad `GEMINI_MODEL`: remove the variable to use the default) |
 | No emails arrive | `MAILER_DSN` is `null://null` or the provider rejects `MAILER_FROM`. The deploy log shows `[start] mail via: …` and `[start] mail from: …` (with a WARNING if something is off), and the worker logs `Unable to send an email: …` |
 | `Unable to send an email: Forbidden (code 401)` | Wrong Mailgun key, or the domain in `MAILER_DSN` doesn't exist in your account (e.g. a copied, cut-off `sandbox…` domain: `%E2%80%A6` in the logged URL is "…") |
 | `from parameter is not a valid address (code 400)` | `MAILER_FROM` isn't a full address on the sending domain, e.g. still contains "…". Use `Name <postmaster@full-domain>` or just the address |
