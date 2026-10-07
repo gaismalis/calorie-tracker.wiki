@@ -11,7 +11,7 @@ Current URL: https://calorie-tracker-production-ee3c.up.railway.app
 - **FrankenPHP** image (PHP 8.4 + Caddy), extensions `pdo_pgsql intl opcache zip apcu`.
 - Build: `composer install --no-dev`, `importmap:install` + `asset-map:compile` (CSS/JS), `cache:warmup`. No database is needed during the build (`server_version: '16'` in `doctrine.yaml`).
 - Start (`docker/start.sh`):
-  0. logs a short diagnosis: PHP version, whether `pdo_pgsql` is loaded, database scheme/host (never the password), and **stops with a clear message** if `DATABASE_URL` is missing, an unresolved `${{…}}` reference, or not a URL
+  0. logs a short diagnosis: PHP version, whether `pdo_pgsql` is loaded, database scheme/host (never the password), and **stops with a clear message** if `DATABASE_URL` is missing, an unresolved `${{…}}` reference, or not a URL. It also logs the email service/domain and sender (never the key), with a warning if the sender is invalid
   1. `doctrine:migrations:migrate`: the database schema is updated on every deploy
   2. **Messenger worker** in the background (AI retries, emails), restarted every hour / after 256 MB / after a crash
   3. FrankenPHP serving `public/` on **`$PORT`**, plain HTTP (Railway's proxy terminates HTTPS) (`docker/Caddyfile`)
@@ -75,4 +75,6 @@ Changes made inside the container are lost on the next deploy; change things thr
 | `[start] ERROR: DATABASE_URL is the unresolved text "${{…}}"` | The reference doesn't match a service name. In the app's *Variables*, retype the value: type `${{` and **pick the Postgres service and `DATABASE_URL` from the suggestions**. Revealing the value should show `postgresql://…railway.internal…`, not `${{…}}`. (Before this check existed, this case showed up as `could not find driver`) |
 | `[start] ERROR: DATABASE_URL is set but is not a database URL` | The value isn't `postgresql://user:password@host:port/name` |
 | Meals stay "Estimating…" | Worker not running or `GEMINI_API_KEY` wrong: logs show `Estimation failed` |
-| No emails arrive | `MAILER_DSN` is `null://null` or the provider rejects `MAILER_FROM` |
+| No emails arrive | `MAILER_DSN` is `null://null` or the provider rejects `MAILER_FROM`. The deploy log shows `[start] mail via: …` and `[start] mail from: …` (with a WARNING if something is off), and the worker logs `Unable to send an email: …` |
+| `Unable to send an email: Forbidden (code 401)` | Wrong Mailgun key, or the domain in `MAILER_DSN` doesn't exist in your account (e.g. a copied, cut-off `sandbox…` domain: `%E2%80%A6` in the logged URL is "…") |
+| `from parameter is not a valid address (code 400)` | `MAILER_FROM` isn't a full address on the sending domain, e.g. still contains "…". Use `Name <postmaster@full-domain>` or just the address |
