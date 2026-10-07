@@ -35,8 +35,8 @@ It **stays open on the same tab** after you delete, retry or adjust something fr
 
 ## 5. Adding: + button / Meal and Exercise buttons, and the dialog
 
-- **Narrow screens (phones, < 768 px):** floating **+** at the bottom right (within thumb reach) → **🍽 Meal** or **🏃 Exercise**.
-- **Wide screens (≥ 768 px):** the floating button is hidden; **＋ Meal** and **＋ Exercise** buttons sit at the top right of the content, above the overview.
+- **Narrow screens (phones, < 768 px):** floating **+** at the bottom right (within thumb reach) → **🍽 Meal**, **🏃 Exercise** or **⚖️ Weight**.
+- **Wide screens (≥ 768 px):** the floating button is hidden; **＋ Meal**, **＋ Exercise** and **＋ Weight** buttons sit at the top right of the content, above the overview.
 
 Both open the same **dialog**, without leaving the page:
 
@@ -51,6 +51,15 @@ Both open the same **dialog**, without leaving the page:
 Exceptions:
 - A calorie number **you** typed (*"gym, watch says 410 kcal"*) needs no review: saved straight away, *"Logged 410 kcal burned, as you entered."*
 - AI too slow, no food/activity found, or input errors: the dialog closes and the page shows the message, as before.
+
+### Quick weigh-in (＋ Weight / ⚖️ Weight)
+
+*"Your weight today"* (or *"Your weight on Monday, 5 Oct"* on a past day) with a big number, **− / +** buttons (0.1 kg) and a **slider** (0.1 kg steps):
+
+- Starts at your **last logged weight**; the slider covers **±10 kg** around it. Your **first** weigh-in starts at 75 kg with a 40–150 kg range. You can also type the number.
+- If that day already has a weight: *"You logged 80.0 kg today. Saving replaces it."* (one weight per day, as on the [[Weight Log]] page).
+- **Save** → *"Saved 82.9 kg."* 20–400 kg; anything else is refused.
+- Route `/weight/quick` (`?date=` for a past day; future dates fall back to today); saving goes through `App\Weight\WeightRecorder`, shared with the Weight page. Stimulus: `weight_slider`.
 
 **Adjust** in the log opens the same dialog on an existing entry (*"About 762 kcal"*, slider relative to what you logged).
 

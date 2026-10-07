@@ -4,6 +4,8 @@ Page: **Weight** in the top menu (`/weight`).
 
 ## Logging
 
+Quickest: **＋ Weight** on the [[Main Page]] (a slider starting at your last weight). Or on this page:
+
 - Enter **weight (kg)** and a **date**. The date defaults to today in your timezone, and the weight to your last logged value.
 - **One entry per day.** Logging the same date again **replaces** that day's value.
 - Values are rounded to 0.1 kg.
