@@ -73,8 +73,6 @@ Exceptions:
 - Without JavaScript the same URLs work as normal pages.
 - Stimulus: `entry_dialog` (menu, dialog, frame), `portion_slider` (slider and live totals), `frame_exit`.
 
-## Code
-
 ## Phones
 
 Everything fits a 390 px wide screen without sideways scrolling:
@@ -83,5 +81,6 @@ Everything fits a 390 px wide screen without sideways scrolling:
 - **Charts** (< 560 px): an SVG scales to the screen, so a chart drawn 680 units wide would show its 11 px labels at about half size on a phone. Each chart is therefore drawn twice by the server: wide (`WIDTH` 680) and compact (`COMPACT_WIDTH` 340, about the width of a card on a phone, so text keeps nearly its real size). CSS (`.chart-wide` / `.chart-compact`) shows only the one that fits; the hidden one is `display: none`, so screen readers don't hear it twice. The compact chart puts its "nothing logged yet" message on two lines.
 - **Adding entries:** the floating **+** (see above).
 
+## Code
 
 `App\Controller\DashboardController` (routes `app_dashboard`, `app_day`), templates in `templates/dashboard/` (`_overview`, `_chart`, `_log`, `_add`, `_retry`, `_macros`), Stimulus controllers `entry_dialog`, `portion_slider`, `frame_exit`, `tabs`, `scroll_into_view`, `chart_hover`, `confirm_delete`. Entry forms: `templates/meal/{new,edit}.html.twig`, `templates/exercise/{new,edit}.html.twig`.
