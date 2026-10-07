@@ -65,32 +65,25 @@ Example: 27 days, you ate ~2 000 kcal/day and the trend went down 1.5 kg → `2 
    - Female: `10 × weight kg + 6.25 × height cm − 5 × age − 161`
 2. **Daily burn** = BMR × activity multiplier, rounded:
 
-| Everyday activity (without workouts) | Multiplier |
-|---|---|
-| Mostly sitting (desk job, little walking) | 1.2 |
-| Lightly active (some walking or standing) | 1.375 |
-| Active (on your feet most of the day) | 1.55 |
-| Very active (physical job) | 1.725 |
-| Extremely active (heavy physical work all day) | 1.9 |
+| Everyday activity (without workouts) | Typical day | Multiplier |
+|---|---|---|
+| Mostly sitting | Desk job, car or public transport, little walking | 1.2 |
+| Lightly active | Some walking or standing: errands, short walks, light housework | 1.375 |
+| Active | On your feet much of the day, or walking/cycling to get around (e.g. commuting by bike) | 1.55 |
+| Very active | Physical job: waiter, nurse, warehouse, construction | 1.725 |
+| Extremely active | Heavy physical work all day: farm work, moving, forestry | 1.9 |
+
+**Workouts are never part of the activity level.** They're logged as [[Exercise]] and added on top of the baseline, so an "extremely active" person who also logs two workouts isn't counted twice for the same effort.
 
 Until 2026-10-01 these levels included workouts ("exercise 3–5 days/week"). Now workouts are logged as [[Exercise]], so pick the level that matches a normal day **without** them.
 
 Inputs come from the [[Profile]] (sex, birth date, height, activity level) and the **latest** entry in the [[Weight Log]].
 
-**A weight is enough.** Profile details that aren't filled in are replaced by defaults (`EnergyCalculator::DEFAULT_*`), and the overview says it's a **rough estimate** and which details would improve it:
-
-| Missing | Default |
-|---|---|
-| Sex | constant −78, halfway between male (+5) and female (−161) |
-| Birth date | 35 years |
-| Height | 170 cm |
-| Everyday activity | *Mostly sitting* (× 1.2); workouts are added on top anyway |
-
-Example: only a weight of 80 kg → BMR `10×80 + 6.25×170 − 5×35 − 78` ≈ 1 610 → **~1 932 kcal/day**. Without any weigh-in there's no estimate: the overview asks for one (＋ Weight).
+**Nothing is guessed.** The formula needs real values for sex, birth date, height, weight and everyday activity. If any is missing there's no formula estimate and the overview says what to add. New users give all of them right after registering (see [[Profile]] → Tell us about yourself).
 
 Example: male, 30 years, 180 cm, 80 kg, moderate → BMR 1 780 → **~2 759 kcal/day**.
 
-If there's no weight at all (and no adaptive estimate), the overview says *"To see what you burn and your daily target, log your weight…"*.
+If something is missing (and there's no adaptive estimate), the overview says what, e.g. *"To see what you burn and your daily target, add your height and activity level in your profile and log your weight (＋ Weight)."*
 
 ## Weekly goal → daily target
 

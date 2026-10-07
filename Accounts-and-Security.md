@@ -5,7 +5,7 @@
 - Fields: **email** and **password** (min 8 characters).
 - The email is trimmed and lowercased; duplicates are rejected with *"There is already an account with this email"*.
 - The password is hashed with Symfony's `auto` hasher.
-- After registering, the user is logged in and sent to the main page, and gets a **confirmation email** (see below).
+- After registering, the user is logged in, gets a **confirmation email** (see below), and goes to **Tell us about yourself** (see [[Profile]]) before the main page.
 
 ## Login (`/login`) and logout (`/logout`)
 
