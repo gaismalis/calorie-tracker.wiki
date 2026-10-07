@@ -50,7 +50,7 @@ src/
 └── Repository/
 assets/controllers/meal_adjust_controller.js   live kcal/macro preview when changing grams
 assets/controllers/confirm_delete_controller.js two-click delete (✕ → red trash → delete)
-assets/controllers/weight_chart_controller.js   chart crosshair + tooltip
+assets/controllers/chart_hover_controller.js    chart crosshair + tooltip (both charts)
 templates/
 ├── base.html.twig
 ├── meal/dashboard.html.twig

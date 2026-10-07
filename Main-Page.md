@@ -23,7 +23,9 @@ Two lines per day, ending on the day you're looking at:
 - **Eaten** (orange, with dots): days without logged meals have **no point** (unknown, not zero), so the line has gaps.
 - Today is marked *"(so far)"* in the tooltip, because the day isn't over.
 
-Hover (or focus and use ← →) for a tooltip with the date, eaten and burned. Same chart rules and colours as the weight chart ([[Weight Log]] → Chart). Code: `App\Chart\EnergyChart`, `templates/dashboard/_chart.html.twig`, generic hover controller `assets/controllers/chart_hover_controller.js`.
+Hover (or focus and use ← →) for a tooltip with the date, eaten and burned.
+
+On phones a **compact version** is shown instead (see *Phones* below): fewer date labels (every 4th day instead of every 3rd), same data and tooltips. Same chart rules and colours as the weight chart ([[Weight Log]] → Chart). Code: `App\Chart\EnergyChart`, `templates/dashboard/_chart.html.twig`, generic hover controller `assets/controllers/chart_hover_controller.js`.
 
 ## 4. The day's log
 
@@ -72,5 +74,14 @@ Exceptions:
 - Stimulus: `entry_dialog` (menu, dialog, frame), `portion_slider` (slider and live totals), `frame_exit`.
 
 ## Code
+
+## Phones
+
+Everything fits a 390 px wide screen without sideways scrolling:
+
+- **Header** (< 600 px): two rows. 🥗 Calorie Tracker on top; **Today · Weight · Profile** below with **Log out** on the right. The email address is left out there (it's still on the [[Profile]] page).
+- **Charts** (< 560 px): an SVG scales to the screen, so a chart drawn 680 units wide would show its 11 px labels at about half size on a phone. Each chart is therefore drawn twice by the server: wide (`WIDTH` 680) and compact (`COMPACT_WIDTH` 340, about the width of a card on a phone, so text keeps nearly its real size). CSS (`.chart-wide` / `.chart-compact`) shows only the one that fits; the hidden one is `display: none`, so screen readers don't hear it twice. The compact chart puts its "nothing logged yet" message on two lines.
+- **Adding entries:** the floating **+** (see above).
+
 
 `App\Controller\DashboardController` (routes `app_dashboard`, `app_day`), templates in `templates/dashboard/` (`_overview`, `_chart`, `_log`, `_add`, `_retry`, `_macros`), Stimulus controllers `entry_dialog`, `portion_slider`, `frame_exit`, `tabs`, `scroll_into_view`, `chart_hover`, `confirm_delete`. Entry forms: `templates/meal/{new,edit}.html.twig`, `templates/exercise/{new,edit}.html.twig`.

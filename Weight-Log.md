@@ -22,9 +22,10 @@ Quickest: **＋ Weight** on the [[Main Page]] (a slider starting at your last we
 - The History table below shows the same data without hovering.
 
 How it's built:
+- On phones a compact version (340 units wide, at most ~4 date labels) replaces the wide one, so the labels stay readable — see [[Main Page]] → Phones.
 - `App\Chart\WeightChart`: a pure PHP view model that turns weights + trend into SVG coordinates, clean y-ticks (0.5/1/2/5… kg, at most 6) and date ticks ending on today. Unit tested.
 - `templates/weight/_chart.html.twig`: inline SVG, no chart library.
-- `assets/controllers/weight_chart_controller.js`: the hover/keyboard layer; tooltip text is set with `textContent`.
+- `assets/controllers/chart_hover_controller.js`: the hover/keyboard layer (shared with the main page chart); tooltip text is set with `textContent`.
 - Colours: categorical slots 1 (blue `#2a78d6`, trend) and 2 (orange `#eb6834`, weigh-ins), checked with the dataviz palette validator on the white card (lightness, chroma, colour-blind separation, contrast: all pass). Marks follow the data-viz specs: 2px line, 8px dots with a 2px surface ring, hairline gridlines, labels in text colours (never the series colour).
 
 ## History
