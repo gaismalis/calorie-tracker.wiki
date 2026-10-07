@@ -77,7 +77,7 @@ Exceptions:
 
 Everything fits a 390 px wide screen without sideways scrolling:
 
-- **Header** (< 600 px): two rows. 🥗 Calorie Tracker on top; **Today · Weight · Profile** below with **Log out** on the right. The email address is left out there (it's still on the [[Profile]] page).
+- **Header** (< 600 px): two rows. 🥗 Calorie Tracker on top; **Today · Weight · Profile** below with **Log out** on the right. The email address is left out there to save space (wider screens still show it).
 - **Charts** (< 560 px): an SVG scales to the screen, so a chart drawn 680 units wide would show its 11 px labels at about half size on a phone. Each chart is therefore drawn twice by the server: wide (`WIDTH` 680) and compact (`COMPACT_WIDTH` 340, about the width of a card on a phone, so text keeps nearly its real size). CSS (`.chart-wide` / `.chart-compact`) shows only the one that fits; the hidden one is `display: none`, so screen readers don't hear it twice. The compact chart puts its "nothing logged yet" message on two lines.
 - **Adding entries:** the floating **+** (see above).
 
