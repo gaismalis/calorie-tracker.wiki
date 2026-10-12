@@ -18,18 +18,19 @@ Below: a progress bar (eaten vs target), **protein / carbs / fat** for the day, 
 
 ## 3. Last 14 days chart
 
-What you ate each day against that day's target, ending on the day you're looking at. It answers "how did I do?" at a glance; the earlier version (two lines, eaten vs burned) made you compare the gap between lines yourself.
+What you ate each day against what you **burned** that day, ending on the day you're looking at. It answers "did I eat more or less than I burned?" at a glance.
 
-- **Bar** = kcal eaten that day. **Green** = within the target, **orange** = over. On wide screens over-days also get a **+N** label above the bar, so the meaning doesn't depend on colour alone.
-- **Dark mark** across each day = that day's target: burned (baseline + that day's logged exercise) adjusted for the weekly goal, never below 1200 (see [[Daily Target]]). Workout days have a higher mark. Eating exactly the target (rounded to whole kcal) counts as within.
+- **Bar** = kcal eaten that day. **Green** = less than burned, **orange** = more. On wide screens orange days also get a **+N** label above the bar (kcal more than burned), so the meaning doesn't depend on colour alone. Eating exactly what you burned (rounded to whole kcal) counts as green.
+- **Dark mark** across each day = kcal burned that day: baseline + that day's logged exercise. Workout days have a higher mark.
+- The comparison is deliberately with **burned, not the daily target**. The target includes the weekly goal (e.g. −550 kcal/day to lose 0.5 kg/week), and comparing with it made a day where you ate a bit less than you burned look "500 over". The target lives in the overview card above (Left / Over).
 - **No bar** = no meals logged that day (unknown, not zero).
-- **Today** is drawn faded and marked *"(so far)"*, because the day isn't over; the tooltip shows what's *left* instead of "under target".
-- **Before there's a burn estimate** (profile incomplete): plain blue bars, no target marks, and a note saying the target appears once we can estimate what you burn.
+- **Today** is drawn faded and marked *"(so far)"*, because the day isn't over.
+- **Before there's a burn estimate** (profile incomplete): plain blue bars, no burned marks, and a note saying "Burned" appears once we can estimate what you burn.
 - The y-axis always starts at 0, as bars must.
 
-Hover (or focus and use ← →) for a tooltip: date, eaten, target, burned, and how far over or under.
+Hover (or focus and use ← →) for a tooltip: date, eaten, burned, and how much more or less than burned.
 
-On phones a **compact version** is shown instead (see *Phones* below): fewer date labels (every 4th day instead of every 3rd) and no +N labels (no room), same data and tooltips. Code: `App\Chart\EnergyChart` (pure geometry, unit tested), `templates/dashboard/_chart.html.twig`, generic hover controller `assets/controllers/chart_hover_controller.js`. Targets per day are computed in `DashboardController::charts()` with `EnergyEstimate::targetFor()`.
+On phones a **compact version** is shown instead (see *Phones* below): fewer date labels (every 4th day instead of every 3rd) and no +N labels (no room), same data and tooltips. Code: `App\Chart\EnergyChart` (pure geometry, unit tested), `templates/dashboard/_chart.html.twig`, generic hover controller `assets/controllers/chart_hover_controller.js`. Burned per day is computed in `DashboardController::charts()` with `EnergyEstimate::burnedWith()`.
 
 ## 4. The day's log
 
