@@ -32,6 +32,19 @@ Hover (or focus and use ← →) for a tooltip: date, eaten, burned, and how muc
 
 On phones a **compact version** is shown instead (see *Phones* below): fewer date labels (every 4th day instead of every 3rd) and no +N labels (no room), same data and tooltips. Code: `App\Chart\EnergyChart` (pure geometry, unit tested), `templates/dashboard/_chart.html.twig`, generic hover controller `assets/controllers/chart_hover_controller.js`. Burned per day is computed in `DashboardController::charts()` with `EnergyEstimate::burnedWith()`.
 
+## 3b. Last 7 days (weekly summary)
+
+A card under the chart: how the last **7 full days** went. For today that's the 7 days before today (today isn't over, so it doesn't count yet); when browsing a past day, it's the week ending on that day. Header: the date range, e.g. *5 – 11 Oct*.
+
+- **Eaten / Burned / Difference** (kcal per day, averages): only days with logged meals count (a day without meals is unknown, not zero). Burned on those days = everyday burn + that day's logged exercise, as on the chart. Difference is green for a deficit, orange for a surplus.
+- **At this pace: −0.33 kg/week** = difference × 7 ÷ 7700, next to your weekly goal, with a verdict: *on track* (within 0.1 kg/week of the goal), *losing/gaining faster* or *slower than your goal*, *not losing/gaining at this pace*, or, with a goal of keeping your weight, *drifting up/down*.
+- **Weight trend:** what the smoothed weight actually did, from the day before the week to the latest trend in it (shown when the trend covers at least two of those days). It's the check on the line above: if logging says −0.3 kg/week but the trend went up, meals are probably being under-logged.
+- **Exercise:** total kcal and on how many days.
+- **Meals logged on N of 7 days**; below 4 days the averages are called *rough*.
+- Without a burn estimate (profile incomplete) Burned and the pace are left out with a note; with nothing logged at all the card says so.
+
+Code: `App\Summary\WeeklySummary` (pure calculation, unit tested), built in `DashboardController::week()`, template `templates/dashboard/_week.html.twig`.
+
 ## 4. The day's log
 
 A collapsible section, **closed by default**, titled e.g. *"Today's log · 2 meals · 1 activity"*. Inside are two tabs:
