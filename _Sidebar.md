@@ -4,6 +4,7 @@
 - [[Architecture]]
 - [[Main Page]]
 - [[Phone App]]
+- [[The Cat]]
 - [[Meal Logging]]
 - [[Exercise]]
 - [[Nutrition Providers]]

@@ -14,6 +14,7 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 - [[Architecture]]: how the code is organised
 - [[Main Page]]: overview, eaten vs burned chart (week/month/all), weekly summary, + button, the day's log
 - [[Phone App]]: install it on the home screen (PWA), offline page
+- [[The Cat]]: just for fun, a cat now and then sits on the screen until tapped away
 - [[Meal Logging]]: the core loop, from text to stored entry
 - [[Exercise]]: logging workouts, AI estimate or your own number
 - [[Nutrition Providers]]: AI providers (`random` fake, `gemini`) and how to switch
