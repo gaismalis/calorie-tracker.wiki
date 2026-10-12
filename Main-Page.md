@@ -16,11 +16,22 @@ What you see after logging in (`/`), or for a past day (`/day/YYYY-MM-DD`). Top 
 
 Below: a progress bar (eaten vs target), **protein / carbs / fat** for the day, the goal line (*"Goal: lose 0.5 kg/week, so ~550 kcal/day below what you burn."*) and how the numbers were worked out (formula or own data, and how many days until the own-data estimate).
 
-## 3. Last 14 days chart
+## 3. Eaten vs burned chart
 
-What you ate each day against what you **burned** that day, ending on the day you're looking at. It answers "did I eat more or less than I burned?" at a glance.
+What you ate each day against what you **burned** that day, ending on the day you're looking at.
 
-- **Bar** = kcal eaten that day. **Green** = less than burned, **orange** = more. On wide screens orange days also get a **+N** label above the bar (kcal more than burned), so the meaning doesn't depend on colour alone. Eating exactly what you burned (rounded to whole kcal) counts as green.
+**Period buttons: Week · Month · All** (top right of the card):
+
+| Button | Shows |
+|---|---|
+| **Week** (default) | the last 7 days, a bar per day |
+| **Month** | the last 30 days, a bar per day |
+| **All** | from the first logged meal (at least a week). Longer than ~3 months (92 days): **a bar per week**, rounded to whole weeks, with eaten and burned as **averages per logged day** of that week, so a weekly bar reads like a typical day. The line under the title says *"Since 12 May 2026 · one bar per week, averages per logged day"*. |
+
+The buttons link to the same page with `?chart=week|month|all`, inside a Turbo Frame (`energy-chart`), so only the chart reloads: no scrolling, the address stays the same. The choice isn't stored, so a refresh shows the week again. Unknown values fall back to the week. On a past day the buttons keep that day (`/day/2026-10-01?chart=month`). Note: burned for past days uses today's everyday-burn estimate plus that day's exercise, so on long ranges the burned line is mostly flat.
+ It answers "did I eat more or less than I burned?" at a glance.
+
+- **Bar** = kcal eaten that day. **Green** = less than burned, **orange** = more. Orange bars also get a **+N** label above them (kcal more than burned) when the bars are wide enough (at least 36 units per bar: a week, also on phones; not a month), so the meaning doesn't depend on colour alone. Eating exactly what you burned (rounded to whole kcal) counts as green.
 - **Dark mark** across each day = kcal burned that day: baseline + that day's logged exercise. Workout days have a higher mark.
 - The comparison is deliberately with **burned, not the daily target**. The target includes the weekly goal (e.g. −550 kcal/day to lose 0.5 kg/week), and comparing with it made a day where you ate a bit less than you burned look "500 over". The target lives in the overview card above (Left / Over).
 - **No bar** = no meals logged that day (unknown, not zero).
@@ -30,7 +41,7 @@ What you ate each day against what you **burned** that day, ending on the day yo
 
 Hover (or focus and use ← →) for a tooltip: date, eaten, burned, and how much more or less than burned.
 
-On phones a **compact version** is shown instead (see *Phones* below): fewer date labels (every 4th day instead of every 3rd) and no +N labels (no room), same data and tooltips. Code: `App\Chart\EnergyChart` (pure geometry, unit tested), `templates/dashboard/_chart.html.twig`, generic hover controller `assets/controllers/chart_hover_controller.js`. Burned per day is computed in `DashboardController::charts()` with `EnergyEstimate::burnedWith()`.
+On phones a **compact version** is shown instead (see *Phones* below): at most ~4 date labels instead of ~6, same data and tooltips. Code: `App\Chart\EnergyChart` (pure geometry, unit tested), `templates/dashboard/_chart.html.twig`, generic hover controller `assets/controllers/chart_hover_controller.js`. Burned per day is computed in `DashboardController::charts()` with `EnergyEstimate::burnedWith()`; the period lengths are `DashboardController::CHART_PERIODS`, the first meal comes from `MealEntryRepository::firstMealDay()`.
 
 ## 3b. Last 7 days (weekly summary)
 
