@@ -32,6 +32,7 @@ The buttons link to the same page with `?chart=week|month|all`, inside a Turbo F
  It answers "did I eat more or less than I burned?" at a glance.
 
 - **Bar** = kcal eaten that day. **Green** = less than burned, **orange** = more. Orange bars also get a **+N** label above them (kcal more than burned) when the bars are wide enough (at least 36 units per bar: a week, also on phones; not a month), so the meaning doesn't depend on colour alone. Eating exactly what you burned (rounded to whole kcal) counts as green.
+- **Red top part of a bar** = kcal from **alcoholic drinks** that day (items in the *Alcohol* category, see [[Meal Logging]]); on weekly bars the average per logged day. Deep red (`#b3261e`), darker than the orange of "ate more" so the two stay apart, with a thin gap below it; the legend shows *Alcohol* only when there is some, and the tooltip adds *"of it alcohol"*. Data: `MealEntryRepository::dailyCategoryIntake()`.
 - **Dark mark** across each day = kcal burned that day: baseline + that day's logged exercise. Workout days have a higher mark.
 - The comparison is deliberately with **burned, not the daily target**. The target includes the weekly goal (e.g. −550 kcal/day to lose 0.5 kg/week), and comparing with it made a day where you ate a bit less than you burned look "500 over". The target lives in the overview card above (Left / Over).
 - **No bar** = no meals logged that day (unknown, not zero).
@@ -50,6 +51,7 @@ A card under the chart: how the last **7 full days** went. For today that's the 
 - **Eaten / Burned / Difference** (kcal per day, averages): only days with logged meals count (a day without meals is unknown, not zero). Burned on those days = everyday burn + that day's logged exercise, as on the chart. Difference is green for a deficit, orange for a surplus.
 - **At this pace: −0.33 kg/week** = difference × 7 ÷ 7700, next to your weekly goal, with a verdict: *on track* (within 0.1 kg/week of the goal), *losing/gaining faster* or *slower than your goal*, *not losing/gaining at this pace*, or, with a goal of keeping your weight, *drifting up/down*.
 - **Weight trend:** what the smoothed weight actually did, from the day before the week to the latest trend in it (shown when the trend covers at least two of those days). It's the check on the line above: if logging says −0.3 kg/week but the trend went up, meals are probably being under-logged.
+- **🍷 Alcohol / 🍫 Snacks:** total kcal of each category in the week and its share of everything eaten, e.g. *"Alcohol: 1 660 kcal (12% of what you ate)"*, or *none*.
 - **Exercise:** total kcal and on how many days.
 - **Meals logged on N of 7 days**; below 4 days the averages are called *rough*.
 - Without a burn estimate (profile incomplete) Burned and the pace are left out with a note; with nothing logged at all the card says so.
