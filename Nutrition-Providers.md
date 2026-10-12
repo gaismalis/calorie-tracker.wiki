@@ -84,12 +84,15 @@ Approximate numbers are the goal, so the fast model wins. Put a stronger model f
 ### Request
 
 One `POST …/v1beta/models/{model}:generateContent` per attempt, using Symfony HttpClient. The key goes in the `x-goog-api-key` header. The request contains:
-- system instructions: estimate realistic typical values, use the user's quantities, state guessed portions in `assumption`, answer in the user's language, return no items if there's no food;
-- `responseMimeType: application/json` + a `responseSchema`, so Gemini must return `{ "items": [ … ] }`;
+- system instructions: split the text into items and give each item's **grams** plus **kcal, protein, carbs and fat per 100 g** (per 100 ml for drinks, ml used as grams); use the user's quantities; state guessed portions in `assumption`; answer in the user's language; return no items if there's no food;
+- **brands:** if the user names a specific brand or product ("Snickers", "Lidl Milbona skyr"), Gemini uses that product's label values as it knows them and puts the product in the item name; vague amounts like "1 pack" become the product's usual package size. Only if it doesn't know the product does it use generic values, and the `assumption` says so ("brand not known, generic values used"). This is the model's own knowledge, **not a live lookup**: a recipe change or a very local product may be off. A live search (Gemini's Google Search grounding) would be possible but costs extra per request and is slower;
+- `responseMimeType: application/json` + a `responseSchema`, so Gemini must return `{ "items": [ { name, grams, kcal_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g, assumption } ] }`;
 - no `temperature`/`topP`/`topK` and no thinking settings: Google deprecated them (newer models will answer 400), so the model's defaults are used. To tune thinking later, use `thinkingConfig.thinkingLevel` (`minimal`/`low`/`medium`/`high`, supported levels vary by model), never `thinkingBudget`.
 
 ### Response handling
 
+- **Totals are calculated by the app** from the per-100 g values and the grams (`EstimatedItem::fromPer100g()`), so the totals and the per-100 g values always agree, and arithmetic isn't left to the model.
+- Per-100 g values are capped at what's physically possible (`Per100g::plausible()`): at most 900 kcal and 100 g of each macro per 100 g.
 - Values are rounded to 1 decimal; negative or non-numeric values become 0.
 - Items without a name are skipped; an empty `assumption` becomes `null`.
 - When the provider fails, the user sees *"Could not estimate that meal right now…"*, nothing is stored, and the full reason is logged (`var/log/dev.log`, message `Meal estimation failed`).

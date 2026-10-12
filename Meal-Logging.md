@@ -64,7 +64,8 @@ Opens in the dialog from **Adjust** in the log, or as a page without JavaScript.
 
 - Only for **estimated** meals. Pending or failed meals → back to the dashboard with *"This meal has no estimate yet."*
 - Grams must be **0–5000** (`,` or `.` as decimal separator). Invalid input → the page with errors (HTTP 422) and **nothing changes**.
-- **Proportional scaling** (`MealItem::changeGrams()`): kcal and macros are multiplied by `new grams / current grams`. The AI is **not** asked again: it's instant, free, and as accurate as the original estimate. Items estimated at 0 g keep their values.
+- **Proportional scaling** (`MealItem::changeGrams()`): the item's **per-100 g values stay the same** and kcal and macros are recalculated for the new grams (older items without stored per-100 g values: multiplied by `new grams / current grams`). The AI is **not** asked again: it's instant, free, and as accurate as the original estimate. Older items estimated at 0 g keep their values.
+- **Per 100 g:** every item stores kcal, protein, carbs and fat per 100 g (`kcal_per100g` etc. on `meal_item`, nullable). They're shown on a row under each item in the log and the adjust dialog: *"per 100 g: 143 kcal · P 12.6 · C 0.7 · F 9.5"*. Items logged before these were stored work them out from their totals and grams (`MealItem::getPer100g()`); without a weight there's nothing to show.
 - The browser preview (Stimulus controller `meal-adjust`) and the server use the same calculation. The server's result is what's saved.
 
 ## The day (`GET /`) and previous days (`GET /day/YYYY-MM-DD`)
