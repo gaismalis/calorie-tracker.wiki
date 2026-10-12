@@ -3,6 +3,7 @@
 - [[Getting Started]]
 - [[Architecture]]
 - [[Main Page]]
+- [[Phone App]]
 - [[Meal Logging]]
 - [[Exercise]]
 - [[Nutrition Providers]]

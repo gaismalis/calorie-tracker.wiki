@@ -13,6 +13,7 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 - [[Getting Started]]: run the app locally
 - [[Architecture]]: how the code is organised
 - [[Main Page]]: overview, 14-day chart, + button, the day's log
+- [[Phone App]]: install it on the home screen (PWA), offline page
 - [[Meal Logging]]: the core loop, from text to stored entry
 - [[Exercise]]: logging workouts, AI estimate or your own number
 - [[Nutrition Providers]]: AI providers (`random` fake, `gemini`) and how to switch
