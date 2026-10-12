@@ -13,6 +13,7 @@ Current URL: https://calorie-tracker-production-ee3c.up.railway.app
 - Start (`docker/start.sh`):
   0. logs a short diagnosis: PHP version, whether `pdo_pgsql` is loaded, database scheme/host (never the password), and **stops with a clear message** if `DATABASE_URL` is missing, an unresolved `${{…}}` reference, or not a URL. It also logs the email service/domain and sender (never the key), with a warning if the sender is invalid
   1. `doctrine:migrations:migrate`: the database schema is updated on every deploy
+  1b. `app:meal-items:categorize` in the background: food categories for older meal items (see [[Meal Logging]]); does nothing once all items have one
   2. **Messenger worker** in the background (AI retries, emails), restarted every hour / after 256 MB / after a crash
   3. FrankenPHP serving `public/` on **`$PORT`**, plain HTTP (Railway's proxy terminates HTTPS) (`docker/Caddyfile`)
 - Logs: errors (and the app's own warnings, e.g. failed AI estimates) are written to stderr as JSON → Railway **Deployments → Logs**.
