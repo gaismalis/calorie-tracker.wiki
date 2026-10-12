@@ -18,14 +18,18 @@ Below: a progress bar (eaten vs target), **protein / carbs / fat** for the day, 
 
 ## 3. Last 14 days chart
 
-Two lines per day, ending on the day you're looking at:
-- **Burned** (blue): baseline + that day's logged exercise. Only shown once there's an estimate.
-- **Eaten** (orange, with dots): days without logged meals have **no point** (unknown, not zero), so the line has gaps.
-- Today is marked *"(so far)"* in the tooltip, because the day isn't over.
+What you ate each day against that day's target, ending on the day you're looking at. It answers "how did I do?" at a glance; the earlier version (two lines, eaten vs burned) made you compare the gap between lines yourself.
 
-Hover (or focus and use ← →) for a tooltip with the date, eaten and burned.
+- **Bar** = kcal eaten that day. **Green** = within the target, **orange** = over. On wide screens over-days also get a **+N** label above the bar, so the meaning doesn't depend on colour alone.
+- **Dark mark** across each day = that day's target: burned (baseline + that day's logged exercise) adjusted for the weekly goal, never below 1200 (see [[Daily Target]]). Workout days have a higher mark. Eating exactly the target (rounded to whole kcal) counts as within.
+- **No bar** = no meals logged that day (unknown, not zero).
+- **Today** is drawn faded and marked *"(so far)"*, because the day isn't over; the tooltip shows what's *left* instead of "under target".
+- **Before there's a burn estimate** (profile incomplete): plain blue bars, no target marks, and a note saying the target appears once we can estimate what you burn.
+- The y-axis always starts at 0, as bars must.
 
-On phones a **compact version** is shown instead (see *Phones* below): fewer date labels (every 4th day instead of every 3rd), same data and tooltips. Same chart rules and colours as the weight chart ([[Weight Log]] → Chart). Code: `App\Chart\EnergyChart`, `templates/dashboard/_chart.html.twig`, generic hover controller `assets/controllers/chart_hover_controller.js`.
+Hover (or focus and use ← →) for a tooltip: date, eaten, target, burned, and how far over or under.
+
+On phones a **compact version** is shown instead (see *Phones* below): fewer date labels (every 4th day instead of every 3rd) and no +N labels (no room), same data and tooltips. Code: `App\Chart\EnergyChart` (pure geometry, unit tested), `templates/dashboard/_chart.html.twig`, generic hover controller `assets/controllers/chart_hover_controller.js`. Targets per day are computed in `DashboardController::charts()` with `EnergyEstimate::targetFor()`.
 
 ## 4. The day's log
 
