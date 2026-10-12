@@ -16,7 +16,7 @@ The core loop of the app: type what you ate → get an estimate → adjust if ne
 
 ## Logging from a photo
 
-The add-meal dialog has a **📷 Photo** button next to the text. On a phone it offers the camera or the photo library.
+The add-meal dialog has a **📷 Take photo** button next to the text. On a phone it **opens the rear camera straight away** (`capture="environment"` on the file input), so the meal is photographed when it's eaten; there's deliberately no separate gallery button. On a computer the same button opens a file picker.
 
 - **Photo, text, or both.** With a photo the text becomes optional and turns into *"Anything the photo doesn't show? e.g. cooked in butter, large plate, 2 of them"*. At least one of the two is required (*"Tell me what you ate, or add a photo."*).
 - **The browser shrinks the photo** before uploading: longest side 1600 px, JPEG quality 0.85 (`assets/controllers/meal_photo_controller.js`), e.g. 2.3 MB → 217 KB, so it uploads quickly on mobile data. A small preview with **×** to remove it. If the browser can't decode the format, the original is sent.
