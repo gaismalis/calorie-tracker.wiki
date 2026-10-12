@@ -9,6 +9,12 @@ Just for fun. Now and then an orange cartoon cat walks onto the screen, waves, s
 - **Taps needed:** a random number from 1 to 5, picked when the cat arrives. Every tap except the last one gets a grumpy or smug face, a wiggle and a speech bubble ("meow", "mrrp?", "no.", "hiss", "5 more minutes", …).
 - **Last tap:** a happy face, then it walks off the nearer side, three times as fast.
 - **Ignored:** after 6–14 seconds of sitting without a tap, it gets bored. It pulls a face (grin, grumpy or smug) and calls out ("MEOW", "hello?", "pet me", "feed me", "I see you", …). Usually it then walks to another random spot and sits down again; sometimes it just stays. This repeats until you tap it away. Tapping it while it walks stops it on the spot.
+- **Calling it (🐾):** the paw button on the main page (above the + on phones, bottom-right corner on wide screens) calls the cat, at most every **5 minutes**. The 5 minutes count from when the cat was last shooed away. The cat answers in a bubble next to the button:
+  - cooldown over: a reply ("alright", "Lasagna?", "is it dinner?", "you rang?", "did someone say tuna?", …), and the cat walks in.
+  - called too soon: an excuse ("I'm busy", "I'm cleaning myself", "what?", "in a meeting", "can't, I'm a loaf", "busy knocking things off the table", …), and it stays away.
+  - already on screen: "I'm right here!", "look down", "hello??", …
+  - with reduced motion on, it's always busy.
+  The paw hides while the + menu is open, which uses the same spot.
 - **Zombie:** about 1 visit in 20 is a blue zombie cat. It shambles in and says "braaains".
 - **It doesn't give up:** if you leave the page without shooing it, it comes back on the next page.
 - **Where:** only on pages for signed-in users, never on login or registration pages.
@@ -53,11 +59,13 @@ The script prints the cell size and the frame layout. If they change, update the
 ## Code
 
 - `assets/controllers/cat_controller.js`: the Stimulus controller. It handles timing, the walk (Web Animations API for movement, frame stepping for the legs), poses, taps, boredom and speech bubbles. `ARRIVAL_SECONDS` and `BORED_SECONDS` set the timings. The next visit time is stored in `localStorage` under `cat.nextVisit`.
-- `templates/base.html.twig`: the `.cat-layer` element for signed-in users. Its values are `data-cat-gap-minutes-value` (30) and `data-cat-max-taps-value` (5); change them here.
+- `templates/base.html.twig`: the `.cat-layer` element for signed-in users. Its values are `data-cat-gap-minutes-value` (30), `data-cat-max-taps-value` (5) and `data-cat-call-cooldown-minutes-value` (5); change them here. It listens for the `cat:call` window event.
+- `templates/dashboard/_add.html.twig` has the 🐾 button. `assets/controllers/cat_call_controller.js` sends the `cat:call` event, with the button, so the answer appears next to it. The time the cat last left is stored in `localStorage` under `cat.lastLeft`.
 - `assets/styles/app.css`: the cat styles. The layer is fixed and ignores taps, and only the cat itself catches them. The zombie's shamble is a CSS animation.
 - `tests/Functional/CatTest.php` tests:
   - the cat is on signed-in pages and not on the login page;
   - the at-most-5-taps setting;
+  - the 🐾 button, its 5-minute cooldown and its answers;
   - the 30-minute gap, arrival within 5 seconds, and that a bored cat exists;
   - the controller uses `localStorage` and respects reduced motion;
   - the sprite sheet's size matches the controller's frame constants;
