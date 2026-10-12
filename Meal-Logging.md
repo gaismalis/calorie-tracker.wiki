@@ -14,6 +14,18 @@ The core loop of the app: type what you ate → get an estimate → adjust if ne
 5. Estimated meals can be changed later with **Adjust** in the day's log (Food tab).
 6. **✕** deletes a meal with two clicks: the first turns it into a red trash icon, the second (within 3 s) deletes. No popup. If you don't click again, it resets after 3 s.
 
+## Logging from a photo
+
+The add-meal dialog has a **📷 Photo** button next to the text. On a phone it offers the camera or the photo library.
+
+- **Photo, text, or both.** With a photo the text becomes optional and turns into *"Anything the photo doesn't show? e.g. cooked in butter, large plate, 2 of them"*. At least one of the two is required (*"Tell me what you ate, or add a photo."*).
+- **The browser shrinks the photo** before uploading: longest side 1600 px, JPEG quality 0.85 (`assets/controllers/meal_photo_controller.js`), e.g. 2.3 MB → 217 KB, so it uploads quickly on mobile data. A small preview with **×** to remove it. If the browser can't decode the format, the original is sent.
+- **Server checks** (`MealController::uploadedPhoto()`): JPEG, PNG, WebP or HEIC/HEIF, at most **10 MB** (`App\Ai\Photo`); PHP accepts uploads up to 12 MB (`docker/php.ini`, and `make start` passes the same limits to the dev server).
+- **Gemini gets the photo and the text together** and answers in the **same format** as for text: items, grams, values per 100 g, category, assumption. So the review dialog (slider, grams, label values, category) works the same. The instructions for photos (see [[Nutrition Providers]]) follow what research found about photo estimates: judge size from the plate/cutlery/glass, **include typical hidden fats** (oil, butter, dressing, sauce) and say so, and let the **text win** over the photo. A photo of a nutrition label uses its values per 100 g.
+- **The photo isn't stored long-term.** It's kept in `pending_meal_photo` only until the meal is estimated, because background retries (10 s / 1 min / 10 min, manual retry) need it, and it's **deleted as soon as an estimate succeeds** or when no food was found; deleting the meal deletes it too (database cascade). The meal only remembers that it came from a photo (`meal_entry.from_photo`): the log and dialog show **📷** before the text, or *"📷 Photo"* without text.
+- **Accuracy:** research on photo estimates (2025–2026) finds foods are recognised well, but **portions are often 30–40% off, mostly too low on large plates**, and invisible fats are missed. Treat the result as a starting point and adjust grams in the review; a short note ("large plate", "fried in butter") helps most. Gemini 3.5 Flash was the best of the tested flagship models at portions (arXiv 2607.16514).
+- **Cost:** a photo adds about 1 120 input tokens: roughly **$0.0003 per meal** on Gemini 3.5 Flash-Lite (≈ $0.0011 per photo meal in total).
+
 ## Meal states
 
 | Status | Meaning | Dashboard |
