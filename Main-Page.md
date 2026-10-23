@@ -28,9 +28,9 @@ What you ate each day against what you **burned** that day, ending on the day yo
 | **Month** | the last 30 days, a bar per day |
 | **All** | from the first logged meal (at least a week). Longer than ~3 months (92 days): **a bar per week**, rounded to whole weeks, with eaten and burned as **averages per logged day** of that week, so a weekly bar reads like a typical day. The line under the title says *"Since 12 May 2026 · one bar per week, averages per logged day"*. |
 
-The buttons link to the same page with `?chart=week|month|all`, inside a Turbo Frame (`energy-chart`), so only the chart reloads: no scrolling, the address stays the same. The choice isn't stored, so a refresh shows the week again. Unknown values fall back to the week. On a past day the buttons keep that day (`/day/2026-10-01?chart=month`). Note: burned for past days uses today's everyday-burn estimate plus that day's exercise, so on long ranges the burned line is mostly flat.
+The buttons link to the same page with `?chart=week|month|all`, inside a Turbo Frame (`period`, around this card and the weekly overview below), so only those two cards reload: no scrolling, the address stays the same. The choice isn't stored, so a refresh shows the week again. Unknown values fall back to the week. On a past day the buttons keep that day (`/day/2026-10-01?chart=month`). Note: burned for past days uses today's everyday-burn estimate plus that day's exercise, so on long ranges the burned line is mostly flat.
 
-**Paging (‹ ›)** under the title, for Week and Month: **‹** goes one period back (7 or 30 days), **›** forward again. The label says *"Last 7 days"* on the latest page and the date range on earlier ones (*"10 – 16 Oct"*). ‹ is greyed out once the page reaches the first logged meal, › on the latest page (never past the day you're looking at). The links add `?chartTo=YYYY-MM-DD` (the last day shown) inside the same `energy-chart` frame; the latest page has no date. A date later than the latest page, or an invalid one, shows the latest page. Switching Week/Month/All goes back to the latest page; All has no paging.
+**Paging (‹ ›)** under the title, for Week and Month: **‹** goes one period back (7 or 30 days), **›** forward again. The label says *"Last 7 days"* on the latest page and the date range on earlier ones (*"10 – 16 Oct"*). ‹ is greyed out once the page reaches the first logged meal, › on the latest page (never past the day you're looking at). The links add `?chartTo=YYYY-MM-DD` (the last day shown) inside the same `period` frame, so **the weekly overview below moves with the chart**; the latest page has no date. A date later than the latest page, or an invalid one, shows the latest page. Switching Week/Month/All goes back to the latest page; All has no paging.
 
 It answers "did I eat more or less than I burned?" at a glance.
 
@@ -48,11 +48,14 @@ Hover (or focus and use ← →) for a tooltip: date, eaten, burned, and how muc
 
 On phones a **compact version** is shown instead (see *Phones* below): at most ~4 date labels instead of ~6, same data and tooltips. Code: `App\Chart\EnergyChart` (pure geometry, unit tested), `templates/dashboard/_chart.html.twig`, generic hover controller `assets/controllers/chart_hover_controller.js`. Burned per day is computed in `DashboardController::charts()` with `EnergyEstimate::burnedWith()`; the period lengths are `DashboardController::CHART_PERIODS`, the first meal comes from `MealEntryRepository::firstMealDay()`.
 
-## 3b. Last 7 days (weekly summary)
+## 3b. Weekly overview
 
-A card under the chart: how the last **7 full days** went. For today that's the 7 days before today (today isn't over, so it doesn't count yet); when browsing a past day, it's the week ending on that day. Header: the date range, e.g. *5 – 11 Oct*.
+A card under the chart: how **the chart's last 7 days** went. The chart and this card always show the same week and page together (one Turbo Frame `period`, one `?chartTo=`):
 
-**Older weeks (‹ ›)** next to the date range: **‹** shows the 7 days before, **›** comes back. Earlier weeks are titled *"Earlier week"*. ‹ is greyed out once the week reaches the first logged meal, › on the latest week. Only this card reloads (Turbo Frame `week-overview`, `?weekTo=YYYY-MM-DD`, the week's last day); the chart pages on its own. The **food review below follows the week shown**: each week gets its own review (stored, so going back to it is free; a week never reviewed before uses one of the day's 5 reviews).
+- **Latest page:** both say *"Last 7 days"*. The chart shows the 7 days up to today (today faded); the overview's numbers and its AI review cover the same days **but leave out today**, since it isn't over (so 6 days: *"Meals logged on 5 of 6 days (today counts once it's over)"*). When browsing a past day, that day is over, so all 7 days count.
+- **Earlier pages:** both show the same dates (*"10 – 16 Oct"*), all 7 days.
+- **‹ ›** next to the title do the same as the chart's: in Week view the links are identical. In Month view they move by a week (the chart's 30 days move with it) and the overview is the last 7 days of the chart; from All they switch to Week.
+- The **food review follows the week shown**: each week gets its own review (stored, so going back to it is free; a week never reviewed before uses one of the day's 5 reviews).
 
 - **Eaten / Burned / Difference** (kcal per day, averages): only days with logged meals count (a day without meals is unknown, not zero). Burned on those days = everyday burn + that day's logged exercise, as on the chart. Difference is green for a deficit, orange for a surplus.
 - **At this pace: −0.33 kg/week** = difference × 7 ÷ 7700, next to your weekly goal, with a verdict: *on track* (within 0.1 kg/week of the goal), *losing/gaining faster* or *slower than your goal*, *not losing/gaining at this pace*, or, with a goal of keeping your weight, *drifting up/down*.
@@ -62,7 +65,7 @@ A card under the chart: how the last **7 full days** went. For today that's the 
 - **Meals logged on N of 7 days**; below 4 days the averages are called *rough*.
 - Without a burn estimate (profile incomplete) Burned and the pace are left out with a note; with nothing logged at all the card says so.
 
-Code: `App\Summary\WeeklySummary` (pure calculation, unit tested), built in `DashboardController::week()` (paging: `DashboardController::pages()` / `pageEnd()`, shared with the chart; pager macro `m.pager` in `_macros.html.twig`), template `templates/dashboard/_week.html.twig`.
+Code: `App\Summary\WeeklySummary` (pure calculation, unit tested), built in `DashboardController::week()` (from the chart's `chartTo`; paging: `DashboardController::pages()` / `pageEnd()`; pager macro `m.pager` in `_macros.html.twig`), template `templates/dashboard/_week.html.twig`.
 
 ### Food quality (AI review)
 
@@ -77,15 +80,15 @@ At the bottom of the card, an AI looks at **what** you ate in those 7 days, not 
 
 How it works:
 
-- **What's sent:** every item of the estimated meals in the 7 days, grouped by day: time, name, grams, kcal, protein, carbs, fat, and *(snack)* / *(alcohol)*. It also sends your goal and, when they're set in your profile, sex and age (nutrient needs differ). Days without meals are listed as not logged, never as fasting. Nothing that identifies you (no email) is sent.
-- **Needs at least 3 logged days** of the 7. With fewer, it says so and doesn't ask the AI.
-- **Asked once per week of food:** the review is stored (`weekly_food_review`: user, last day of the week, a hash of the food sent, the review, which model). Viewing the page again reuses it. The AI is asked again only when the week's food changes, e.g. a meal in it is added, edited or deleted. Since "the week" ends yesterday, that's about one AI call per day when you open the app.
+- **What's sent:** every item of the estimated meals in the week (7 days, or 6 on the latest page, without today), grouped by day: time, name, grams, kcal, protein, carbs, fat, and *(snack)* / *(alcohol)*. It also sends your goal and, when they're set in your profile, sex and age (nutrient needs differ). Days without meals are listed as not logged, never as fasting. Nothing that identifies you (no email) is sent.
+- **Needs at least 3 logged days** in the week. With fewer, it says so and doesn't ask the AI.
+- **Asked once per week of food:** the review is stored (`weekly_food_review`: user, first and last day of the week, a hash of the food sent, the review, which model). Viewing the page again reuses it. The AI is asked again only when the week's food changes, e.g. a meal in it is added, edited or deleted. Since the latest week ends yesterday, that's about one AI call per day when you open the app.
 - **Daily cap: 5 AI requests per user per day** (the user's local day, reset at midnight; failed requests count too). Past that, Gemini isn't asked again until tomorrow:
   - if this week already has a stored review, it's shown with a note: *"From before your latest changes to this week: you've used today's 5 food reviews, so it updates tomorrow."*;
   - if there's none (e.g. browsing back to an older week), the card says *"You've used today's 5 food reviews. Come back tomorrow for this one."*
 
   The count is stored in `ai_usage` (user, feature `food_review`, day, count). The limit is `WeeklyFoodReviews::DAILY_LIMIT`. The table is generic, so other AI features can get caps later.
-- **Doesn't slow the page:** it's a lazy Turbo Frame (`/week/food-review?to=YYYY-MM-DD`) that loads when the card scrolls into view, showing *"Looking at what you ate…"* until then. The AI gets at most 25 seconds. If it fails, the card shows *"Couldn't review your food right now. Try again"*, and the reason is logged (`Food review failed`).
+- **Doesn't slow the page:** it's a lazy Turbo Frame (`/week/food-review?from=YYYY-MM-DD&to=YYYY-MM-DD`, at most 7 days) that loads when the card scrolls into view, showing *"Looking at what you ate…"* until then. The AI gets at most 25 seconds. If it fails, the card shows *"Couldn't review your food right now. Try again"*, and the reason is logged (`Food review failed`).
 - **Provider:** the same `NUTRITION_PROVIDER` as meals: `gemini` asks Gemini, `random` shows a fixed sample review without any API call (see [[Nutrition Providers]]).
 
 Code: `App\Review\WeeklyFoodReviews` (collects the food, reuses or asks), `FoodLog` (the text sent and its hash), `FoodReview` (the answer, cleaned up and capped), `GeminiFoodReviewer` (instructions and response schema), `RandomFoodReviewer`, `FoodReviewController`, `MealEntryRepository::itemsByDay()`, template `templates/dashboard/_food_review.html.twig`. Tests: `tests/Unit/Review/`, `tests/Functional/FoodReviewTest.php`.
