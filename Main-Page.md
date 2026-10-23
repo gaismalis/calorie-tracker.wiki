@@ -29,7 +29,10 @@ What you ate each day against what you **burned** that day, ending on the day yo
 | **All** | from the first logged meal (at least a week). Longer than ~3 months (92 days): **a bar per week**, rounded to whole weeks, with eaten and burned as **averages per logged day** of that week, so a weekly bar reads like a typical day. The line under the title says *"Since 12 May 2026 · one bar per week, averages per logged day"*. |
 
 The buttons link to the same page with `?chart=week|month|all`, inside a Turbo Frame (`energy-chart`), so only the chart reloads: no scrolling, the address stays the same. The choice isn't stored, so a refresh shows the week again. Unknown values fall back to the week. On a past day the buttons keep that day (`/day/2026-10-01?chart=month`). Note: burned for past days uses today's everyday-burn estimate plus that day's exercise, so on long ranges the burned line is mostly flat.
- It answers "did I eat more or less than I burned?" at a glance.
+
+**Paging (‹ ›)** under the title, for Week and Month: **‹** goes one period back (7 or 30 days), **›** forward again. The label says *"Last 7 days"* on the latest page and the date range on earlier ones (*"10 – 16 Oct"*). ‹ is greyed out once the page reaches the first logged meal, › on the latest page (never past the day you're looking at). The links add `?chartTo=YYYY-MM-DD` (the last day shown) inside the same `energy-chart` frame; the latest page has no date. A date later than the latest page, or an invalid one, shows the latest page. Switching Week/Month/All goes back to the latest page; All has no paging.
+
+It answers "did I eat more or less than I burned?" at a glance.
 
 - **Bar** = kcal eaten that day. **Green** = less than burned, **orange** = more. Orange bars also get a **+N** label above them (kcal more than burned) when the bars are wide enough (at least 36 units per bar: a week, also on phones; not a month), so the meaning doesn't depend on colour alone. Eating exactly what you burned (rounded to whole kcal) counts as green.
 - **Red top part of a bar** = kcal from **alcoholic drinks** that day (items in the *Alcohol* category, see [[Meal Logging]]); on weekly bars the average per logged day. Deep red (`#b3261e`), darker than the orange of "ate more" so the two stay apart, with a thin gap below it; the legend shows *Alcohol* only when there is some, and the tooltip adds *"of it alcohol"*. Data: `MealEntryRepository::dailyCategoryIntake()`.
@@ -49,6 +52,8 @@ On phones a **compact version** is shown instead (see *Phones* below): at most ~
 
 A card under the chart: how the last **7 full days** went. For today that's the 7 days before today (today isn't over, so it doesn't count yet); when browsing a past day, it's the week ending on that day. Header: the date range, e.g. *5 – 11 Oct*.
 
+**Older weeks (‹ ›)** next to the date range: **‹** shows the 7 days before, **›** comes back. Earlier weeks are titled *"Earlier week"*. ‹ is greyed out once the week reaches the first logged meal, › on the latest week. Only this card reloads (Turbo Frame `week-overview`, `?weekTo=YYYY-MM-DD`, the week's last day); the chart pages on its own. The **food review below follows the week shown**: each week gets its own review (stored, so going back to it is free; a week never reviewed before uses one of the day's 5 reviews).
+
 - **Eaten / Burned / Difference** (kcal per day, averages): only days with logged meals count (a day without meals is unknown, not zero). Burned on those days = everyday burn + that day's logged exercise, as on the chart. Difference is green for a deficit, orange for a surplus.
 - **At this pace: −0.33 kg/week** = difference × 7 ÷ 7700, next to your weekly goal, with a verdict: *on track* (within 0.1 kg/week of the goal), *losing/gaining faster* or *slower than your goal*, *not losing/gaining at this pace*, or, with a goal of keeping your weight, *drifting up/down*.
 - **Weight trend:** what the smoothed weight actually did, from the day before the week to the latest trend in it (shown when the trend covers at least two of those days). It's the check on the line above: if logging says −0.3 kg/week but the trend went up, meals are probably being under-logged.
@@ -57,7 +62,7 @@ A card under the chart: how the last **7 full days** went. For today that's the 
 - **Meals logged on N of 7 days**; below 4 days the averages are called *rough*.
 - Without a burn estimate (profile incomplete) Burned and the pace are left out with a note; with nothing logged at all the card says so.
 
-Code: `App\Summary\WeeklySummary` (pure calculation, unit tested), built in `DashboardController::week()`, template `templates/dashboard/_week.html.twig`.
+Code: `App\Summary\WeeklySummary` (pure calculation, unit tested), built in `DashboardController::week()` (paging: `DashboardController::pages()` / `pageEnd()`, shared with the chart; pager macro `m.pager` in `_macros.html.twig`), template `templates/dashboard/_week.html.twig`.
 
 ### Food quality (AI review)
 
