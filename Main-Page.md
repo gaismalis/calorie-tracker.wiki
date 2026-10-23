@@ -59,6 +59,27 @@ A card under the chart: how the last **7 full days** went. For today that's the 
 
 Code: `App\Summary\WeeklySummary` (pure calculation, unit tested), built in `DashboardController::week()`, template `templates/dashboard/_week.html.twig`.
 
+### Food quality (AI review)
+
+At the bottom of the card, an AI looks at **what** you ate in those 7 days, not how much: variety, vegetables and fruit, fibre, protein, whole versus processed food, fats, sugar, salt, alcohol, and likely vitamin and mineral gaps. It shows:
+
+- a **rating**: *Great*, *Good*, *Mixed* or *Poor*;
+- a 1–2 sentence **summary**;
+- **👍 Going well**: up to 3 things;
+- **💡 Try**: up to 3 concrete changes with example foods, e.g. *"Add a side salad or steamed vegetables to lunch"*;
+- **🔎 Keep an eye on**: up to 4 nutrients that are likely too low (↓) or too high (↑), with the foods behind it;
+- a note that it's an AI's rough guide, not medical advice.
+
+How it works:
+
+- **What's sent:** every item of the estimated meals in the 7 days, grouped by day: time, name, grams, kcal, protein, carbs, fat, and *(snack)* / *(alcohol)*. It also sends your goal and, when they're set in your profile, sex and age (nutrient needs differ). Days without meals are listed as not logged, never as fasting. Nothing that identifies you (no email) is sent.
+- **Needs at least 3 logged days** of the 7. With fewer, it says so and doesn't ask the AI.
+- **Asked once per week of food:** the review is stored (`weekly_food_review`: user, last day of the week, a hash of the food sent, the review, which model). Viewing the page again reuses it. The AI is asked again only when the week's food changes, e.g. a meal in it is added, edited or deleted. Since "the week" ends yesterday, that's about one AI call per day when you open the app.
+- **Doesn't slow the page:** it's a lazy Turbo Frame (`/week/food-review?to=YYYY-MM-DD`) that loads when the card scrolls into view, showing *"Looking at what you ate…"* until then. The AI gets at most 25 seconds. If it fails, the card shows *"Couldn't review your food right now. Try again"*, and the reason is logged (`Food review failed`).
+- **Provider:** the same `NUTRITION_PROVIDER` as meals: `gemini` asks Gemini, `random` shows a fixed sample review without any API call (see [[Nutrition Providers]]).
+
+Code: `App\Review\WeeklyFoodReviews` (collects the food, reuses or asks), `FoodLog` (the text sent and its hash), `FoodReview` (the answer, cleaned up and capped), `GeminiFoodReviewer` (instructions and response schema), `RandomFoodReviewer`, `FoodReviewController`, `MealEntryRepository::itemsByDay()`, template `templates/dashboard/_food_review.html.twig`. Tests: `tests/Unit/Review/`, `tests/Functional/FoodReviewTest.php`.
+
 ## 4. The day's log
 
 A collapsible section, **closed by default**, titled e.g. *"Today's log · 2 meals · 1 activity"*. Inside are two tabs:

@@ -103,6 +103,10 @@ One `POST …/v1beta/models/{model}:generateContent` per attempt, using Symfony 
 
 About 200 input and 300 output tokens per meal (plus "thinking" tokens on non-lite models): a small fraction of a cent.
 
+### Weekly food review
+
+The same provider also reviews the quality of a week's food in the weekly overview (see [[Main Page#food-quality-ai-review]]). `GeminiFoodReviewer` sends the week's items as plain text, one line per item grouped by day. It returns a structured answer: `rating` (great/good/mixed/poor), `summary`, `strengths`, `suggestions`, and `nutrients` (each with a name, `low`/`high` status and a note). The answer is stored and reused until the week's food changes, so it costs about one call per user per day. That's roughly 1–3k input tokens and ~400 output tokens: still a fraction of a cent. With `random`, `RandomFoodReviewer` returns a fixed sample.
+
 ## Adding a provider
 
 1. Create a class in `src/Nutrition/` implementing `NutritionEstimator`.
