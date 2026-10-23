@@ -16,6 +16,7 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 - [[Phone App]]: install it on the home screen (PWA), offline page
 - [[The Cat]]: just for fun, a cat comes when you open the app (at most every 30 min) until tapped away
 - [[Meal Logging]]: the core loop, from text to stored entry
+- [[My Recipes]]: meals with your own numbers, logged in one tap without the AI
 - [[Exercise]]: logging workouts, AI estimate or your own number
 - [[Nutrition Providers]]: AI providers (`random` fake, `gemini`) and how to switch
 - [[Profile]]: personal data and timezone

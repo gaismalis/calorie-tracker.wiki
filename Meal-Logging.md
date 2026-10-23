@@ -12,6 +12,7 @@ The core loop of the app: type what you ate → get an estimate → adjust if ne
    - **Save** stores the amounts (*"Logged ~N kcal."*); closing keeps the estimate.
 4. **If the AI is slower than 5 s or fails**, you're returned to the main page right away with *"Saved. The AI is slow right now, so we'll estimate it in the background…"*. The meal shows **⏳ Estimating…** and the page **refreshes itself every 10 s** until no meal is pending.
 5. Estimated meals can be changed later with **Adjust** in the day's log (Food tab).
+6. Meals you eat often can be saved as a recipe with the bookmark next to *Adjust*, and logged from the ＋ Meal dialog in one tap without the AI: see [[My Recipes]].
 6. **✕** deletes a meal with two clicks: the first turns it into a red trash icon, the second (within 3 s) deletes. No popup. If you don't click again, it resets after 3 s.
 
 ## Logging from a photo

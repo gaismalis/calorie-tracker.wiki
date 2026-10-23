@@ -6,6 +6,7 @@
 - [[Phone App]]
 - [[The Cat]]
 - [[Meal Logging]]
+- [[My Recipes]]
 - [[Exercise]]
 - [[Nutrition Providers]]
 - [[Profile]]
