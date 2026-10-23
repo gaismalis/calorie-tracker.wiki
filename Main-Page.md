@@ -75,6 +75,11 @@ How it works:
 - **What's sent:** every item of the estimated meals in the 7 days, grouped by day: time, name, grams, kcal, protein, carbs, fat, and *(snack)* / *(alcohol)*. It also sends your goal and, when they're set in your profile, sex and age (nutrient needs differ). Days without meals are listed as not logged, never as fasting. Nothing that identifies you (no email) is sent.
 - **Needs at least 3 logged days** of the 7. With fewer, it says so and doesn't ask the AI.
 - **Asked once per week of food:** the review is stored (`weekly_food_review`: user, last day of the week, a hash of the food sent, the review, which model). Viewing the page again reuses it. The AI is asked again only when the week's food changes, e.g. a meal in it is added, edited or deleted. Since "the week" ends yesterday, that's about one AI call per day when you open the app.
+- **Daily cap: 5 AI requests per user per day** (the user's local day, reset at midnight; failed requests count too). Past that, Gemini isn't asked again until tomorrow:
+  - if this week already has a stored review, it's shown with a note: *"From before your latest changes to this week: you've used today's 5 food reviews, so it updates tomorrow."*;
+  - if there's none (e.g. browsing back to an older week), the card says *"You've used today's 5 food reviews. Come back tomorrow for this one."*
+
+  The count is stored in `ai_usage` (user, feature `food_review`, day, count). The limit is `WeeklyFoodReviews::DAILY_LIMIT`. The table is generic, so other AI features can get caps later.
 - **Doesn't slow the page:** it's a lazy Turbo Frame (`/week/food-review?to=YYYY-MM-DD`) that loads when the card scrolls into view, showing *"Looking at what you ate…"* until then. The AI gets at most 25 seconds. If it fails, the card shows *"Couldn't review your food right now. Try again"*, and the reason is logged (`Food review failed`).
 - **Provider:** the same `NUTRITION_PROVIDER` as meals: `gemini` asks Gemini, `random` shows a fixed sample review without any API call (see [[Nutrition Providers]]).
 
