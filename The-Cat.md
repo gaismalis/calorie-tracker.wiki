@@ -15,6 +15,7 @@ Just for fun. Now and then an orange cartoon cat walks onto the screen, waves, s
   - already on screen: "I'm right here!", "look down", "hello??", …
   - with reduced motion on, it's always busy.
   The paw hides while the + menu is open, which uses the same spot.
+- **Turning it off:** the small switch above the 🐾 button turns the cat off. Then it never visits, on any page, and the 🐾 button is gone. The switch stays where the paw was, so you can turn the cat back on. The setting is saved to your account (`user.cat_enabled`, on by default), so it applies on every device.
 - **Zombie:** about 1 visit in 20 is a blue zombie cat. It shambles in and says "braaains".
 - **It doesn't give up:** if you leave the page without shooing it, it comes back on the next page.
 - **Where:** only on pages for signed-in users, never on login or registration pages.
@@ -61,11 +62,13 @@ The script prints the cell size and the frame layout. If they change, update the
 - `assets/controllers/cat_controller.js`: the Stimulus controller. It handles timing, the walk (Web Animations API for movement, frame stepping for the legs), poses, taps, boredom and speech bubbles. `ARRIVAL_SECONDS` and `BORED_SECONDS` set the timings. The next visit time is stored in `localStorage` under `cat.nextVisit`.
 - `templates/base.html.twig`: the `.cat-layer` element for signed-in users. Its values are `data-cat-gap-minutes-value` (30), `data-cat-max-taps-value` (5) and `data-cat-call-cooldown-minutes-value` (5); change them here. It listens for the `cat:call` window event.
 - `templates/dashboard/_add.html.twig` has the 🐾 button. `assets/controllers/cat_call_controller.js` sends the `cat:call` event, with the button, so the answer appears next to it. The time the cat last left is stored in `localStorage` under `cat.lastLeft`.
+- `App\Controller\CatController` (`POST /settings/cat`, CSRF-protected) flips `User::catEnabled` and goes back to the page you were on (paths on this site only). With the cat off, `base.html.twig` leaves out the `.cat-layer` and `_add.html.twig` leaves out the 🐾 button. The route isn't under `/cat/`, because that's `public/cat/` (the sprite), which the web server serves as static files.
 - `assets/styles/app.css`: the cat styles. The layer is fixed and ignores taps, and only the cat itself catches them. The zombie's shamble is a CSS animation.
 - `tests/Functional/CatTest.php` tests:
   - the cat is on signed-in pages and not on the login page;
   - the at-most-5-taps setting;
   - the 🐾 button, its 5-minute cooldown and its answers;
+  - the switch turns the cat (and the 🐾) off on every page and back on, needs a valid token, and only goes back to pages on this site;
   - the 30-minute gap, arrival within 5 seconds, and that a bored cat exists;
   - the controller uses `localStorage` and respects reduced motion;
   - the sprite sheet's size matches the controller's frame constants;
