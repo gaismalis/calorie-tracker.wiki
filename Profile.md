@@ -29,3 +29,35 @@ Invalid input returns the form with errors (HTTP 422) and **nothing is saved**.
 - **"Today"** on the dashboard is midnight to midnight **in your timezone** (`User::today()`). Days with a daylight-saving change are 23 or 25 hours long.
 - Meal times are **displayed** in your timezone.
 - `MealEntry` converts `eatenAt` to UTC itself, because Doctrine saves a date's clock time without its timezone, which would silently shift times.
+
+## Export your data
+
+The **Your data** card at the bottom of the Profile page has **Export foods (JSON)**, which downloads `calorie-tracker-foods-YYYY-MM-DD.json` with everything you've ever logged. Only meals that have been estimated are included (one still waiting for the AI has no foods yet).
+
+The file is one object keyed by **day** (in your timezone, oldest first). Each day lists its foods in the order you ate them:
+
+```json
+{
+    "2026-10-20": [
+        {
+            "food": "Egg",
+            "meal": "Egg, Toast",
+            "time": "09:00",
+            "category": "food",
+            "grams": 100,
+            "kcal": 143,
+            "protein_g": 12.6,
+            "carbs_g": 0.7,
+            "fat_g": 9.5
+        },
+        { "food": "Toast", "meal": "Egg, Toast", "time": "09:00", "category": "food", "grams": 30, "kcal": 79.5, "protein_g": 2.7, "carbs_g": 14.7, "fat_g": 1 }
+    ],
+    "2026-10-21": [ … ]
+}
+```
+
+- `meal` is the meal's name as shown in the log: the recipe or AI-given name, otherwise what you typed. `time` is when you ate it (your timezone).
+- `category` is `food`, `snack` or `alcohol`.
+- Numbers are rounded to 0.1. With nothing logged, the file is `{}`.
+- Foods are a list rather than keys, because the same food can appear more than once in a day.
+- Code: `App\Export\FoodExport`, route `app_profile_export` (`GET /profile/export`, logged-in users only, your own meals only).
