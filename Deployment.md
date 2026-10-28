@@ -69,6 +69,7 @@ Changes made inside the container are lost on the next deploy; change things thr
 
 | Symptom | Likely cause |
 |---|---|
+| Build ✓, then *Deploy › Create container* fails: `The image "production-…railway-registry.com/…" could not be pulled from the registry` | Railway couldn't pull the image it just built from its own registry: a problem on Railway's side, not the app. The previous deployment keeps running. Open the failed deployment's **⋮ → Redeploy**; if it keeps failing, check status.railway.com |
 | 404 with an empty page (server `railway-hikari`) | No healthy deployment: check *Deployments* → build/deploy logs; or the domain points to a different port than the app's `$PORT` |
 | 500 on every page | Missing `APP_SECRET` or `DATABASE_URL`; check the logs |
 | `could not find driver` during migrations | If the first log line says `pdo_pgsql: MISSING`: the image was built without the PostgreSQL driver (*Settings → Build → Builder* should be **Dockerfile**; `composer.json` also declares `ext-pdo_pgsql`). If it says `pdo_pgsql: yes`, the database URL is the problem: see the `DATABASE_URL` rows |
