@@ -18,6 +18,8 @@ php bin/phpunit --filter MealLoggingTest
 
 Postgres must be running (`docker compose up -d`).
 
+`phpunit.dist.xml` sets `memory_limit` to 512M: the whole suite (with the photo upload tests) needs a bit more than PHP's default 128M and otherwise stops with *Allowed memory size … exhausted* in `MealLoggingTest`.
+
 ## Layout
 
 | Folder | What | Notes |

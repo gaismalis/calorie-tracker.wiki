@@ -12,6 +12,7 @@ Built with **Symfony 7.4 / PHP 8.4**, PostgreSQL, Twig + Symfony UX.
 
 - [[Getting Started]]: run the app locally
 - [[Architecture]]: how the code is organised
+- [[Landing Page]]: the front page for visitors (sign up / log in); logged-in users get their day at `/`
 - [[Main Page]]: overview, eaten vs burned chart (week/month/all), weekly summary, + button, the day's log
 - [[Phone App]]: install it on the home screen (PWA), offline page
 - [[The Cat]]: just for fun, a cat comes when you open the app (at most every 30 min) until tapped away

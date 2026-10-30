@@ -2,6 +2,7 @@
 
 - [[Getting Started]]
 - [[Architecture]]
+- [[Landing Page]]
 - [[Main Page]]
 - [[Phone App]]
 - [[The Cat]]
