@@ -28,6 +28,28 @@ The add-meal dialog has a **📷 Take photo** button next to the text. On a phon
 - **Accuracy:** research on photo estimates (2025–2026) finds foods are recognised well, but **portions are often 30–40% off, mostly too low on large plates**, and invisible fats are missed. Treat the result as a starting point and adjust grams in the review; a short note ("large plate", "fried in butter") helps most. Gemini 3.5 Flash was the best of the tested flagship models at portions (arXiv 2607.16514).
 - **Cost:** a photo adds about 1 120 input tokens: roughly **$0.0003 per meal** on Gemini 3.5 Flash-Lite (≈ $0.0011 per photo meal in total).
 
+## Logging by voice (🎤 Say it)
+
+Next to **📷 Take photo** in the add-meal dialog. Tap it and say what you ate, in any language ("for lunch I had two eggs, a slice of rye bread with butter and a big coffee with milk"; Latvian works too).
+
+1. **Listening…** with a timer (a red pulsing dot), an example sentence, **Done** and **Cancel**. It stops on its own after **60 seconds**. The first time, the browser asks to use the microphone; if that's refused: *"Allow the microphone for this site to log by voice, or type the meal."*
+2. **Working out what you said…** while the recording goes to the AI.
+3. **We got this:** the foods heard, one per line, with the amounts as said:
+   - two eggs
+   - a slice of rye bread with butter
+   - a big coffee with milk
+
+   - **Log it** puts them in the text box ("two eggs, a slice of rye bread with butter, a big coffee with milk") and logs the meal as if typed: the normal estimate, then *"We think it's about 516 kcal"* with the slider.
+   - **Fix it** puts them in the text box to edit first (e.g. a misheard word), then *Log meal* as usual.
+   - **Try again** records again.
+
+Nothing is saved until *Log it* / *Log meal*, and the recording itself is never stored: it's only sent to the AI to write down the foods. With a recipe picked, the voice text is what was added to it. Messages: *"I didn't hear any food. Try again, e.g. “two eggs and a coffee with milk”."*, *"Didn't catch anything. Check the microphone and try again."*, *"Couldn't understand the recording just now…"*. At most **30 voice messages a day** per user (then *type the meal instead*). Not in the demo (*"This is the demo, so changes aren't saved…"*). The button is hidden in browsers without microphone access.
+
+How it works:
+- `assets/controllers/voice_controller.js` records from the microphone and makes a **16 kHz mono WAV** itself (about 32 KB a second, under 2 MB a minute). WAV because every browser can make it and Gemini accepts it; Safari/iPhone recordings are MP4, which Gemini doesn't take. Two traps it avoids (and a test checks): the audio context is not stored as `this.context` (Stimulus uses that name), and the microphone source is kept on the controller (Chrome garbage-collects an unreferenced one and the recording goes silent). The audio context is created in the tap itself, since browsers keep audio started later paused.
+- `POST /meals/voice` (`App\Controller\VoiceController`, CSRF token `meal_voice`, JSON in and out) checks the file (audio, at most 4 MB, `App\Ai\Recording`), counts the use (`ai_usage`, feature `voice`) and asks the `App\Voice\VoiceTranscriber`: Gemini (`GeminiVoiceTranscriber`: the recording as inline audio, answer `{transcript, foods[]}`, foods with amounts as said, in the language spoken, nothing added) or, with `NUTRITION_PROVIDER=random`, always the same breakfast. Up to 30 foods of 200 characters each.
+- Tests: `tests/Functional/VoiceTest.php` (the dialog's button and panel, foods heard, nothing heard, the AI failing, only audio, CSRF, the daily limit, the demo, the recorder script), `tests/Unit/Voice/GeminiVoiceTranscriberTest.php` (the recording is sent as inline audio, the answer is cleaned up). Checked in a real browser with real Gemini, using a spoken sentence made with macOS `say` as the microphone.
+
 ## Meal states
 
 | Status | Meaning | Dashboard |
