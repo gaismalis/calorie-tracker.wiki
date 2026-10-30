@@ -3,6 +3,7 @@
 - [[Getting Started]]
 - [[Architecture]]
 - [[Landing Page]]
+- [[Demo]]
 - [[Main Page]]
 - [[Phone App]]
 - [[The Cat]]
