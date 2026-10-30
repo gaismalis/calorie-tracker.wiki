@@ -10,8 +10,9 @@ Page: **Profile** in the top menu (`/profile`).
 | Everyday activity | no | 5 levels describing a normal day **without workouts** (see [[Daily Target]]) | Multiplier from BMR to baseline; workouts are logged as [[Exercise]] and added on top |
 | Weekly goal | yes, default *Keep my weight* | lose 1 / 0.75 / 0.5 / 0.25 kg, keep, gain 0.25 / 0.5 kg per week | Daily target (see [[Daily Target]]) |
 | Timezone | **yes** | valid timezone, default `Europe/Riga` | When your day starts and ends |
+| Colour theme | yes, default *Garden* | Garden, Olive, Beach, Plum or Blossom (swatches; shown right away while picking) | The app's colours, see [[Look and Themes]] |
 
-Fields can be edited any time on the Profile page. The burn estimate needs sex, birth date, height, a weigh-in and everyday activity; nothing is guessed (see [[Daily Target]]).
+Fields can be edited any time on the Profile page. **Log out** is at the bottom of the page (on phones it's the only place, since the top bar has no menu there). The burn estimate needs sex, birth date, height, a weigh-in and everyday activity; nothing is guessed (see [[Daily Target]]).
 
 ## Tell us about yourself (after registering)
 

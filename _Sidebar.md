@@ -5,6 +5,7 @@
 - [[Landing Page]]
 - [[Demo]]
 - [[Main Page]]
+- [[Look and Themes]]
 - [[Phone App]]
 - [[The Cat]]
 - [[Meal Logging]]

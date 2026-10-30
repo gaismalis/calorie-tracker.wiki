@@ -12,9 +12,9 @@ What you see after logging in (`/`), or for a past day (`/day/YYYY-MM-DD`). Top 
 |---|---|
 | **Eaten** | kcal of the day's estimated meals |
 | **Burned** | baseline + the day's logged exercise, e.g. *3 244 kcal · incl. 750 exercise*. "unknown yet" when there's no estimate (see [[Daily Target]]) |
-| **Left / Over** | target − eaten, e.g. *1 402 of ~2 694 kcal*; turns into **Over** (red) above the target |
+| **Left / Over** | target − eaten, e.g. *1 402 of ~2 694 kcal*, in the middle of the **calorie ring**; turns into **Over** (in the "ate more" colour) above the target |
 
-Below: a progress bar (eaten vs target), **protein / carbs / fat** for the day, the goal line (*"Goal: lose 0.5 kg/week, so ~550 kcal/day below what you burn."*) and how the numbers were worked out (formula or own data, and how many days until the own-data estimate).
+The ring fills with what's been eaten of the target, in the theme's main colour, and turns to the "ate more" colour once the target is passed (see [[Look and Themes]]). *Eaten* and *Burned* sit beside it (below it on phones). Below: **protein / carbs / fat** for the day, each with a bar and its share of the day's calories (*76 g · 29% of kcal*; protein and carbs 4 kcal/g, fat 9), the goal line (*"Goal: lose 0.5 kg/week, so ~550 kcal/day below what you burn."*) and how the numbers were worked out (formula or own data, and how many days until the own-data estimate).
 
 ## 3. Eaten vs burned chart
 
